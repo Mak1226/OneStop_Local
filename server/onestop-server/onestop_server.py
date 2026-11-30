@@ -16,13 +16,13 @@ out, and for every save what actually changed (new order, status change, approva
 
 Needs only Python 3.8+ (no packages). Data is saved next to this file in onestop-data.txt.
 """
-import argparse, gzip, json, os, re, shutil, socket, subprocess, sys, threading, time
+import argparse, base64, gzip, hmac, json, os, re, shutil, socket, subprocess, sys, threading, time
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from urllib.parse import urlparse, parse_qs, unquote
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SITE = os.path.join(HERE, 'admin')
-DATA = os.path.join(HERE, 'onestop-data.txt')
+DATA = os.environ.get('ONESTOP_DATA') or os.path.join(HERE, 'onestop-data.txt')
 MAX_BODY = 25 * 1024 * 1024
 OFFLINE_AFTER = 15          # seconds without any request before a device is reported as gone
 LOCK = threading.Lock()
@@ -363,9 +363,60 @@ def quiet_change(old, new):
     return 'changed ' + '; '.join(parts)
 
 
+# ---------------------------------------------------------------- security
+# Both are off unless set, so the laptop + Tailscale setup works as before.
+#   ONESTOP_ADMIN_PASSCODE  the browser asks for it before showing the Admin website (any user name)
+#   ONESTOP_APP_KEY         the phone apps send it with every request (built into the APKs)
+ADMIN_PASSCODE = os.environ.get('ONESTOP_ADMIN_PASSCODE', '')
+APP_KEY = os.environ.get('ONESTOP_APP_KEY', '')
+MIN_PASSCODE, MIN_APP_KEY = 10, 24
+MAX_FAILS, FAIL_WINDOW, LOCK_FOR = 10, 15 * 60, 15 * 60   # 10 wrong tries in 15 min locks that address for 15 min
+FAILS = {}                  # client address -> {'times': [...], 'until': t}
+FAILS_LOCK = threading.Lock()
+
+
+def same(a, b):
+    return hmac.compare_digest(a.encode('utf-8'), b.encode('utf-8'))
+
+
+def secrets_problem():
+    """Why the passcode / key settings are unsafe, or None if they are fine."""
+    if APP_KEY and not ADMIN_PASSCODE:
+        return 'ONESTOP_APP_KEY is set but ONESTOP_ADMIN_PASSCODE is not. Set both, or the Admin website cannot reach the data.'
+    if ADMIN_PASSCODE and len(ADMIN_PASSCODE) < MIN_PASSCODE:
+        return 'ONESTOP_ADMIN_PASSCODE must be at least %d characters.' % MIN_PASSCODE
+    if APP_KEY and len(APP_KEY) < MIN_APP_KEY:
+        return 'ONESTOP_APP_KEY must be at least %d characters.' % MIN_APP_KEY
+    if APP_KEY and same(APP_KEY, ADMIN_PASSCODE):
+        return 'ONESTOP_APP_KEY and ONESTOP_ADMIN_PASSCODE must be different (the app key is inside the APKs).'
+    return None
+
+
+def is_locked(ip):
+    with FAILS_LOCK:
+        e = FAILS.get(ip)
+        return bool(e and e['until'] > time.time())
+
+
+def note_failure(ip):
+    """Count a wrong passcode or key. Returns True if this address is now locked out."""
+    now = time.time()
+    with FAILS_LOCK:
+        if len(FAILS) > 5000:       # forget quiet addresses so the table can't grow without end
+            for k in [k for k, e in FAILS.items() if e['until'] < now and not any(now - t < FAIL_WINDOW for t in e['times'])]:
+                del FAILS[k]
+        e = FAILS.setdefault(ip, {'times': [], 'until': 0})
+        e['times'] = [t for t in e['times'] if now - t < FAIL_WINDOW] + [now]
+        if len(e['times']) >= MAX_FAILS:
+            e['times'], e['until'] = [], now + LOCK_FOR
+            return True
+    return False
+
+
 # ---------------------------------------------------------------- HTTP
 class Handler(SimpleHTTPRequestHandler):
-    server_version = 'OneStopLocal/1.9'
+    server_version = 'OneStopLocal/1.10'
+    timeout = 60                # drop connections that go quiet (slow-client attacks)
 
     def __init__(self, *a, **k):
         super().__init__(*a, directory=SITE, **k)
@@ -394,17 +445,103 @@ class Handler(SimpleHTTPRequestHandler):
 
     def end_headers(self):
         if not self.path.startswith('/api/'):
-            self.send_header('Cache-Control', 'no-cache')
+            self.send_header('Cache-Control', 'no-store' if ADMIN_PASSCODE else 'no-cache')
+        self.send_header('X-Content-Type-Options', 'nosniff')
+        self.send_header('X-Frame-Options', 'DENY')
+        self.send_header('Referrer-Policy', 'no-referrer')
+        if (self.headers.get('X-Forwarded-Proto') or '').lower() == 'https':
+            self.send_header('Strict-Transport-Security', 'max-age=31536000')
         super().end_headers()
+
+    def list_directory(self, path):
+        self.send_error(404, 'Not found')   # never list the Admin website's folders
+        return None
+
+    def client_ip(self):
+        # Behind a host such as Railway the real address is in these headers.
+        h = self.headers.get('X-Real-IP') or (self.headers.get('X-Forwarded-For') or '').split(',')[0]
+        h = h.strip()
+        return h[:64] if h else self.client_address[0]
+
+    def deny(self, code, text, ask=False):
+        b = text.encode('utf-8')
+        self.send_response(code)
+        if ask:
+            self.send_header('WWW-Authenticate', 'Basic realm="OneStop Admin", charset="UTF-8"')
+        self.send_header('Content-Type', 'text/plain; charset=utf-8')
+        self.send_header('Content-Length', str(len(b)))
+        self.send_header('Cache-Control', 'no-store')
+        self.end_headers()
+        if self.command != 'HEAD':
+            self.wfile.write(b)
+        return False
+
+    def passcode_given(self):
+        """None if no passcode was sent, else whether it is right."""
+        h = self.headers.get('Authorization') or ''
+        if not h.startswith('Basic '):
+            return None
+        try:
+            given = base64.b64decode(h[6:].strip(), validate=True).decode('utf-8').split(':', 1)[-1]
+        except Exception:
+            given = ''
+        return bool(ADMIN_PASSCODE) and same(given, ADMIN_PASSCODE)
+
+    def cross_site(self):
+        """True if a browser says this request comes from another website (blocks forged requests)."""
+        if (self.headers.get('Sec-Fetch-Site') or '').lower() == 'cross-site':
+            return True
+        origin = self.headers.get('Origin')
+        return bool(origin) and urlparse(origin).netloc.lower() != (self.headers.get('Host') or '').lower()
+
+    def allowed(self):
+        """Admin pages need the passcode; /api/ needs the app key or the passcode. Sends the refusal itself."""
+        if not ADMIN_PASSCODE and not APP_KEY:
+            return True
+        api = self.path.startswith('/api/')
+        if api and urlparse(self.path).path == '/api/hello':
+            return True             # "is this a OneStop server?" check; reveals nothing
+        ip = self.client_ip()
+        if is_locked(ip):
+            return self.deny(429, 'Too many wrong passcodes from this address. Try again in 15 minutes.')
+        ok = self.passcode_given()
+        if ok is False:
+            locked_now = note_failure(ip)
+            out('WRONG PASSCODE', RED, 'for the Admin website from %s%s' % (ip, ' · address locked for 15 min' if locked_now else ''))
+            time.sleep(1)           # slows down guessing
+            return self.deny(429, 'Too many wrong passcodes from this address. Try again in 15 minutes.') if locked_now \
+                else self.deny(401, 'Wrong passcode.', ask=True)
+        if ok:
+            if api and self.cross_site():
+                return self.deny(403, 'Requests from other websites are not allowed.')
+            return True
+        if not api:
+            return self.deny(401, 'OneStop Admin: passcode needed.', ask=True)
+        if not APP_KEY:
+            return True             # only the Admin website is locked; the apps don't need a key
+        k = self.headers.get('X-OneStop-Key') or ''
+        if k and same(k, APP_KEY):
+            return True
+        if k:
+            if note_failure(ip):
+                out('WRONG APP KEY', RED, 'from %s · address locked for 15 min' % ip)
+        return self.deny(401, 'This app needs updating: it has no OneStop app key.')
+
+    def do_HEAD(self):
+        if not self.allowed():
+            return
+        return super().do_HEAD()
 
     def do_OPTIONS(self):
         self.send_response(204)
         self.send_header('Access-Control-Allow-Origin', '*')
         self.send_header('Access-Control-Allow-Methods', 'GET, POST')
-        self.send_header('Access-Control-Allow-Headers', 'Content-Type, X-OneStop-Who')
+        self.send_header('Access-Control-Allow-Headers', 'Content-Type, X-OneStop-Who, X-OneStop-Key')
         self.end_headers()
 
     def do_GET(self):
+        if not self.allowed():
+            return
         u = urlparse(self.path)
         if u.path in ('/api/version', '/api/state'):
             self.who()
@@ -425,11 +562,23 @@ class Handler(SimpleHTTPRequestHandler):
         u = urlparse(self.path)
         if u.path != '/api/state':
             return self.send_text('not found', 404)
+        if not self.allowed():
+            return
         info = self.who() or {'app': '', 'dev': '', 'id': '', 'name': '', 'ip': self.client_address[0]}
-        n = int(self.headers.get('Content-Length', '0') or 0)
+        try:
+            n = int(self.headers.get('Content-Length', '0') or 0)
+        except ValueError:
+            n = -1
+        if n < 0:
+            return self.send_text('bad length', 400)
         if n > MAX_BODY:
             return self.send_text('too large', 413)
-        body = self.rfile.read(n).decode('utf-8')
+        try:
+            body = self.rfile.read(n).decode('utf-8')
+        except (UnicodeDecodeError, OSError):
+            return self.send_text('bad data', 400)
+        if body.strip() and parse(body) is None:
+            return self.send_text('bad data', 400)      # only a JSON object is ever saved
         expect = parse_qs(u.query).get('expect', [''])[0]
         with LOCK:
             if expect and expect != str(STATE['version']):
@@ -532,13 +681,16 @@ def addresses(port):
 
 def main():
     ap = argparse.ArgumentParser(description='OneStop Local server')
-    ap.add_argument('--port', type=int, default=8787)
+    ap.add_argument('--port', type=int, default=int(os.environ.get('PORT', '8787')))
     ap.add_argument('--host', default='0.0.0.0')
     ap.add_argument('--reset', action='store_true', help='clear all saved data and start empty')
     ap.add_argument('--renumber', action='store_true', help='give older customers/businesses CUS-/BIZ- IDs, then exit')
     a = ap.parse_args()
     if a.renumber:
         return renumber()
+    problem = secrets_problem()
+    if problem:
+        sys.exit('Refusing to start: ' + problem)
     if not os.path.isdir(SITE):
         sys.exit('The admin folder is missing. Keep onestop_server.py next to the admin folder from the zip.')
     if a.reset and os.path.exists(DATA):
@@ -549,6 +701,7 @@ def main():
     threading.Thread(target=watch_devices, daemon=True).start()
     print('\nOneStop Local server is running.\n')
     print('  Admin website on this laptop:  http://localhost:%d' % a.port)
+    print('  Admin passcode: %s    App key: %s' % ('on' if ADMIN_PASSCODE else 'off', 'on' if APP_KEY else 'off'))
     for label, ip in addresses(a.port):
         print('  %-11s address for apps:  %s:%d' % (label, ip, a.port))
     d = STATE['parsed'] or {}

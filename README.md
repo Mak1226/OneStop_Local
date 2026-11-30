@@ -64,6 +64,19 @@ The apps connect to the server address built into them (`100.84.148.45:8787`, th
 
 If the server can't be reached, the apps show a **Can't connect** screen with a **Reconnect** button. Data saved on the server is kept when the server or the apps are closed.
 
+### 3. Hosting online (Railway or any host)
+
+The server folder includes a `Dockerfile`. Set these environment variables on the host:
+
+| Variable | What it does |
+|---|---|
+| `PORT` | Port to listen on (hosts set this themselves) |
+| `ONESTOP_DATA` | Where to keep the data file, e.g. `/data/onestop-data.txt` on a mounted volume |
+| `ONESTOP_ADMIN_PASSCODE` | Passcode the browser asks for before showing the Admin website (10+ characters, any user name) |
+| `ONESTOP_APP_KEY` | Key the apps must send with every request (24+ letters/digits). Build the APKs with the same value: `ONESTOP_APP_KEY=... ONESTOP_SERVER=https://your-link python3 android/build_apk.py ...` |
+
+With neither secret set the server behaves as before, for a laptop on Tailscale. Ten wrong passcodes or keys from one address lock it out for 15 minutes. Security tests: `python3 tests/security_test.py`.
+
 ---
 
 ## Features
@@ -173,14 +186,48 @@ node tests/v19_e2e.js 8912 8901 server/onestop-server                 # side men
 node tests/gate_e2e.js 8911 8901 server/onestop-server out.json       # connection screen, sign in / sign up
 node tests/devices_e2e.js 8913 8901 server/onestop-server out.json    # several phones at once
 node tests/rules_test.js 8901                                         # unique numbers, commission rules
+python3 tests/security_test.py --slow                                 # passcode, app key, lockout, attacks (no setup needed)
 ```
 
 ---
 
-## Status and limitations
+## Project status
+
+### Done
+
+- **Apps (v1.9):** Customer and Business Android apps and the Admin website, all sharing live data through one Python server. Signed APKs are in `releases/`.
+- **Ready to host online:** the server reads its port from `PORT` and its data file location from `ONESTOP_DATA`, and `server/onestop-server/Dockerfile` runs it on Railway or any other Docker host.
+- **Security (server v1.10):**
+  - The Admin website asks for a passcode (`ONESTOP_ADMIN_PASSCODE`).
+  - The apps must send a secret app key (`ONESTOP_APP_KEY`) to read or save data.
+  - Ten wrong passcodes or keys from one address lock it out for 15 minutes, and each wrong passcode is slowed to 1 second.
+  - Requests forged from other websites are blocked.
+  - Broken or oversized uploads and hanging connections are rejected.
+  - Security headers are sent, folder listings are off, and server files can't be reached through path tricks.
+  - The server refuses to start with a short passcode or key.
+- **App changes for the key:** `NativeBridge.java` sends the app key. `android/build_apk.py` builds it in from `ONESTOP_APP_KEY` (or `keys/app-key.txt`, which is never committed) and can build in a new server address from `ONESTOP_SERVER`. The app version is now 1.10.
+- **Tests:** `tests/security_test.py` passes 58/58 (attack and setup scenarios). The Java server-mode tests pass 17/17 with security on and off.
+
+### To do
+
+1. **Deploy on Railway:**
+   - Sign up with GitHub and create a project from this repo, with Root Directory `server/onestop-server`.
+   - Add a volume mounted at `/data`.
+   - Set `ONESTOP_DATA=/data/onestop-data.txt`, `ONESTOP_ADMIN_PASSCODE` and `ONESTOP_APP_KEY`.
+   - Generate a public domain.
+2. **Pick the secrets:** a passcode of 10+ characters, and an app key of 24+ random letters and digits that is different from the passcode. Keep both out of the repo.
+3. **Rebuild both APKs (v1.10) on the laptop** with the team signing key: `ONESTOP_APP_KEY=... ONESTOP_SERVER=https://<your-link> python3 android/build_apk.py ...`. Then replace the files in `releases/`. The v1.9 APKs have no key and won't connect to a server that requires one.
+4. **Hand over:** install the new APKs on the professor's phone and check sign-in, booking and the Admin website end to end.
+5. **Check on the live server:**
+   - Open the Admin website in a real browser to confirm the passcode prompt works. This hasn't been tested in a browser yet.
+   - Check that Railway passes each visitor's real address. If it doesn't, the lockout treats everyone as one address.
+6. **After Railway's 30-day trial,** switch to the Free plan and redeploy, or move to Hobby ($5 a month) so the server never sleeps. On Free it sleeps after 5 to 10 minutes idle, so the first tap may need **Reconnect**.
+
+### Known limitations
 
 - Prototype for a course project: payments are simulated, and there's no OTP check on sign-in.
-- The server has no password yet, so keep it on a private network (Tailscale) rather than the open internet.
+- The app key is inside the APKs, so someone who unpacks an APK could find it.
+- The apps save the whole data file, so anyone with the app (and key) can change any record. Fixing this needs per-user rules on the server.
 - Bundled libraries keep their own licences (React, Babel, Phosphor Icons, Inter); see `vendor/licenses/` inside each app bundle.
 
 *Group 3 · The Entrepreneurial Manager · IIM Ranchi*

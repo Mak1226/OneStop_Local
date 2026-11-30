@@ -3,8 +3,12 @@
 
 Toolchain: aapt2 (resources + manifest), javac (JDK) against android.jar, D8 (dex), apksigner (v1+v2+v3).
 Usage: build_apk.py <tools dir> <web bundles dir> <icons dir> <out dir> <keystore> <storepass>
+
+Optional environment variables (never commit their values):
+  ONESTOP_APP_KEY   app key the server checks (same value as the server's ONESTOP_APP_KEY); also read from keys/app-key.txt
+  ONESTOP_SERVER    built-in server address, e.g. https://name.up.railway.app (default: the team laptop on Tailscale)
 """
-import os, shutil, subprocess, sys, zipfile, glob
+import os, re, shutil, subprocess, sys, zipfile, glob
 from PIL import Image
 
 TOOLS, WEB, ICONS, OUT, KS, PASS = sys.argv[1:7]
@@ -13,7 +17,17 @@ ANDROID_JAR = os.path.join(TOOLS, 'android-34.jar')
 AAPT2 = os.path.join(TOOLS, 'aaptjs3-2.0.2/package/bin/x64/linux/aapt2')
 D8_JAR = os.path.join(TOOLS, 'bundletool-all-1.17.2.jar')
 APKSIGNER = os.path.join(TOOLS, 'apksigner.jar')
-VERSION_CODE, VERSION_NAME = '10', '1.9'
+VERSION_CODE, VERSION_NAME = '11', '1.10'
+
+KEY_FILE = os.path.join(HERE, '..', 'keys', 'app-key.txt')
+APP_KEY = os.environ.get('ONESTOP_APP_KEY', '').strip() or \
+    (open(KEY_FILE, encoding='utf-8').read().strip() if os.path.exists(KEY_FILE) else '')
+if APP_KEY and not re.fullmatch(r'[A-Za-z0-9_-]{24,200}', APP_KEY) or APP_KEY.startswith('__'):
+    raise SystemExit('ONESTOP_APP_KEY must be 24+ letters, digits, - or _ (and not start with __).')
+SERVER = os.environ.get('ONESTOP_SERVER', '').strip().rstrip('/')
+if SERVER and not re.fullmatch(r'https?://[A-Za-z0-9.-]+(:\d+)?', SERVER):
+    raise SystemExit('ONESTOP_SERVER must look like https://name.up.railway.app')
+print('App key:', 'built in' if APP_KEY else 'none (server must not require one)', '· Built-in server:', SERVER or 'http://100.84.148.45:8787')
 
 APPS = {
     'customer': dict(pkg='com.onestoplocal.customer', label='OneStop Local', bg='#161826', provider=True,
@@ -170,6 +184,11 @@ def build(name, a):
         + (['DataProvider.java'] if a['provider'] else [])
     for f in files:
         src = open(os.path.join(HERE, 'src', f), encoding='utf-8').read().replace('__PKG__', a['pkg'])
+        if f == 'NativeBridge.java':
+            if APP_KEY:
+                src = src.replace('"__APP_KEY__"', '"' + APP_KEY + '"')
+            if SERVER:
+                src = src.replace('"http://100.84.148.45:8787"', '"' + SERVER + '"')
         write(os.path.join(srcdir, f), src)
     classes = os.path.join(work, 'classes')
     run(['javac', '--release', '8', '-Xlint:-options', '-encoding', 'UTF-8', '-cp', ANDROID_JAR, '-d', classes]

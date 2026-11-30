@@ -34,6 +34,9 @@ public class NativeBridge {
     private static final SecureRandom RANDOM = new SecureRandom();
     static final int CONNECT_MS = 3000, READ_MS = 8000;
     static final String DEFAULT_SERVER = "http://100.84.148.45:8787";
+    /** Sent with every server request. build_apk.py fills it in from ONESTOP_APP_KEY; empty = no key. */
+    private static final String APP_KEY_RAW = "__APP_KEY__";
+    static final String APP_KEY = APP_KEY_RAW.startsWith("__") ? "" : APP_KEY_RAW;
 
     private final ContentResolver resolver;
     private final SharedPreferences prefs;
@@ -285,6 +288,7 @@ public class NativeBridge {
             c.setUseCaches(false);
             c.setRequestMethod(method);
             if (who != null && who.length() > 0) c.setRequestProperty("X-OneStop-Who", who);
+            if (APP_KEY.length() > 0) c.setRequestProperty("X-OneStop-Key", APP_KEY);
             if (body != null) {
                 byte[] b = body.getBytes(UTF8);
                 c.setDoOutput(true);
