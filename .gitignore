@@ -1,0 +1,22 @@
+# build output
+web/
+vendor-src/
+apk/
+work/
+admin-build/
+__pycache__/
+*.pyc
+# server data (created when the server runs)
+onestop-data.txt*
+# signing keys: never commit
+*.jks
+*.keystore
+keys/
+keystore-password.txt
+# test output
+tests/jvm/out/
+tests/jvm/data-*/
+tests/shots/
+tests/*-server-log.txt
+node_modules/
+*.idsig

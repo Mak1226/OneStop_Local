@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="_ds/nocturne-b70afbab-3dde-47a6-a8fb-decf02356511/styles.css">
+<script src="_ds/nocturne-b70afbab-3dde-47a6-a8fb-decf02356511/_ds_bundle.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css">
+<script src="./onestop-store.js"></script>
+<style>*{box-sizing:border-box}body{margin:0;background:var(--color-bg);color:var(--color-text);font-family:var(--font-body);color-scheme:dark;-webkit-font-smoothing:antialiased}input,select,textarea{background-color:var(--color-surface);border-color:var(--color-neutral-700)}option{background:var(--color-surface);color:var(--color-text)}input::placeholder,textarea::placeholder{color:var(--color-neutral-600)}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.5}a{color:var(--color-accent-300);text-decoration:none}a:hover{color:var(--color-accent-200);text-decoration:underline}:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px}@keyframes osl-spin{to{transform:rotate(360deg)}}</style>
+</helmet>
+<sc-if value="{{ notReady }}" hint-placeholder-val="{{ false }}">
+  <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;gap:10px;color:var(--color-neutral-400);font-size:15px">Loading OneStop Local…</div>
+</sc-if>
+<sc-if value="{{ ready }}" hint-placeholder-val="{{ true }}">
+<div style="min-height:100vh;background:var(--color-bg);display:flex;flex-direction:column">
+
+  <header style="position:sticky;top:0;z-index:30;background:var(--color-bg);color:var(--color-text);border-bottom:1px solid var(--color-divider)">
+    <div style="max-width:1200px;width:100%;margin:0 auto;padding:10px clamp(12px,3vw,24px);display:flex;align-items:center;gap:clamp(8px,2vw,20px)">
+      <sc-if value="{{ canBack }}"><button data-qa="back" aria-label="Back" title="Back" onClick="{{ back }}" style="flex:none;width:40px;height:40px;border-radius:10px;border:none;background:var(--color-accent-900);color:var(--color-text);display:flex;align-items:center;justify-content:center;font-size:20px" style-hover="background:var(--color-accent-800)" style-active="background:var(--color-accent-700)"><i class="ph ph-arrow-left"></i></button></sc-if>
+      <sc-if value="{{ showBrand }}" hint-placeholder-val="{{ true }}"><button onClick="{{ goHome }}" aria-label="OneStop Local home" style="display:flex;align-items:center;gap:10px;background:none;border:none;color:var(--color-text);padding:0;flex:none">
+        <span style="width:34px;height:34px;border-radius:10px;box-shadow:inset 0 0 0 1px var(--color-accent), 0 0 18px -4px var(--color-accent);color:var(--color-accent-300);display:flex;align-items:center;justify-content:center;font-size:19px"><i class="ph-fill ph-map-pin"></i></span>
+        <sc-if value="{{ brandText }}"><span style="display:flex;flex-direction:column;align-items:flex-start;line-height:1.15"><span style="font-size:16px;font-weight:500;letter-spacing:-0.02em">OneStop Local</span><sc-if value="{{ wide }}"><span style="font-size:11px;color:var(--color-neutral-400)">Find Local. Trust Local. Get It Done.</span></sc-if></span></sc-if>
+      </button></sc-if>
+      <label style="display:flex;align-items:center;gap:6px;background:var(--color-accent-900);border-radius:10px;padding:0 8px 0 10px;min-height:38px;min-width:0;flex:none;overflow:hidden">
+        <i class="ph-fill ph-navigation-arrow" style="color:var(--color-accent-300);font-size:14px"></i>
+        <select data-qa="locality" aria-label="Your locality" data-v="{{ loc }}" value="{{ loc }}" onChange="{{ setLoc }}" style="background:transparent;border:none;color:var(--color-text);font-size:13.5px;font-weight:500;min-width:120px;max-width:170px;min-height:36px">
+          <sc-for list="{{ locs }}" as="l"><option value="{{ l.id }}" label="{{ l.name }}" style="color:var(--color-text)"></option></sc-for>
+        </select>
+      </label>
+      <sc-if value="{{ wideSearch }}">
+        <div style="flex:1;display:flex;align-items:center;gap:8px;background:var(--color-surface);border-radius:10px;padding:0 6px 0 12px;min-height:40px;max-width:460px">
+          <i class="ph ph-magnifying-glass" style="color:var(--color-neutral-400)"></i>
+          <input aria-label="Search" placeholder="What are you looking for today?" value="{{ q }}" onChange="{{ setQ }}" onKeyDown="{{ qKey }}" style="flex:1;border:none;outline:none;font-size:14px;background:transparent;min-width:0;color:var(--color-text)">
+        </div>
+      </sc-if>
+      <div style="flex:1"></div>
+      <sc-if value="{{ wide }}">
+        <nav style="display:flex;align-items:center;gap:4px">
+          <sc-for list="{{ nav }}" as="n">
+            <button data-qa="nav-{{ n.id }}" aria-label="{{ n.label }}" onClick="{{ n.go }}" style="position:relative;display:flex;align-items:center;gap:6px;background:{{ n.bg }};color:{{ n.fg }};border:none;border-radius:10px;padding:0 12px;min-height:40px;font-size:14px;font-weight:500;white-space:nowrap" style-hover="background:var(--color-accent-900)"><i class="{{ n.icon }}" style="font-size:18px"></i>{{ n.text }}<sc-if value="{{ n.hasBadge }}"><span style="min-width:18px;height:18px;border-radius:9px;background:var(--color-accent-800);color:var(--color-accent-100);font-size:11px;font-weight:500;display:flex;align-items:center;justify-content:center;padding:0 5px">{{ n.badge }}</span></sc-if></button>
+          </sc-for>
+        </nav>
+      </sc-if>
+      <button data-qa="nav-notifs" aria-label="Notifications" onClick="{{ goNotifs }}" style="position:relative;flex:none;width:40px;height:40px;border-radius:10px;border:none;background:var(--color-accent-900);color:var(--color-text);display:flex;align-items:center;justify-content:center;font-size:19px"><i class="ph ph-bell"></i><sc-if value="{{ hasUnread }}"><span style="position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;background:var(--color-accent);box-shadow:0 0 0 2px var(--color-accent-900)"></span></sc-if></button>
+    </div>
+  </header>
+
+  <main style="flex:1;width:100%;max-width:1200px;margin:0 auto;padding:16px clamp(12px,3vw,24px) {{ mainPadB }}">
+
+    <sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
+      <div style="display:flex;flex-direction:column;gap:28px">
+        <section style="background:radial-gradient(90% 140% at 0% 0%, var(--color-accent-900), transparent 70%), var(--color-surface);box-shadow:var(--shadow-sm);border-radius:18px;padding:clamp(18px,4vw,36px);color:var(--color-text);display:flex;flex-direction:column;gap:14px">
+          <span style="font-size:13px;color:var(--color-accent-300);font-weight:500">{{ greeting }}</span>
+          <h1 style="margin:0;font-size:clamp(24px,4.6vw,40px);font-weight:500;letter-spacing:-0.025em;line-height:1.1;text-wrap:balance;max-width:680px">Find Local. Trust Local. Get It Done.</h1>
+          <p style="margin:0;font-size:15px;line-height:1.5;color:var(--color-neutral-300);max-width:560px;text-wrap:pretty">Services and shops in your neighbourhood, with verified reviews and a Trust Passport for every business.</p>
+          <div style="display:flex;gap:8px;align-items:center;background:var(--color-surface);border-radius:12px;padding:6px 6px 6px 14px;max-width:640px;box-shadow:var(--shadow-md)">
+            <i class="ph ph-magnifying-glass" style="color:var(--color-neutral-400);font-size:20px"></i>
+            <input data-qa="search-input" aria-label="Search" placeholder="What are you looking for today?" value="{{ q }}" onChange="{{ setQ }}" onKeyDown="{{ qKey }}" style="flex:1;min-width:0;border:none;outline:none;font-size:16px;background:transparent;color:var(--color-text);min-height:40px">
+            <button data-qa="search-go" onClick="{{ doSearch }}" style="flex:none;background:var(--color-accent-900);color:var(--color-accent-100);border:1px solid var(--color-accent);border-radius:9px;min-height:42px;padding:0 18px;font-weight:500;font-size:15px" style-hover="background:var(--color-accent-800)">Search</button>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px">
+            <sc-for list="{{ quick }}" as="k"><button onClick="{{ k.go }}" style="background:var(--color-accent-900);color:var(--color-text);border:none;border-radius:999px;padding:0 14px;min-height:34px;font-size:13px;font-weight:500" style-hover="background:var(--color-accent-800)">{{ k.label }}</button></sc-for>
+          </div>
+        </section>
+
+        <section style="display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px"><h2 style="margin:0;font-size:19px;font-weight:500;letter-spacing:-0.01em">Services</h2><span style="font-size:13px;color:var(--color-neutral-400)">Book a visit or a slot</span></div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:10px">
+            <sc-for list="{{ svcCats }}" as="c" hint-placeholder-count="10">
+              <button data-qa="cat-{{ c.id }}" onClick="{{ c.go }}" style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 6px;background:var(--color-surface);border:1px solid var(--color-divider);border-radius:14px;min-height:98px" style-hover="border-color:var(--color-accent);background:var(--color-accent-900)">
+                <span style="width:42px;height:42px;border-radius:12px;background:var(--color-accent-900);color:var(--color-accent);display:flex;align-items:center;justify-content:center;font-size:22px"><i class="{{ c.icon }}"></i></span>
+                <span style="font-size:12.5px;font-weight:500;text-align:center;line-height:1.25">{{ c.name }}</span>
+              </button>
+            </sc-for>
+          </div>
+        </section>
+
+        <section style="display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px"><h2 style="margin:0;font-size:19px;font-weight:500;letter-spacing:-0.01em">Shops</h2><span style="font-size:13px;color:var(--color-neutral-400)">Order for pickup or delivery</span></div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:10px">
+            <sc-for list="{{ prdCats }}" as="c" hint-placeholder-count="7">
+              <button data-qa="cat-{{ c.id }}" onClick="{{ c.go }}" style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 6px;background:var(--color-surface);border:1px solid var(--color-divider);border-radius:14px;min-height:98px" style-hover="border-color:var(--color-accent);background:var(--color-accent-900)">
+                <span style="width:42px;height:42px;border-radius:12px;background:var(--color-accent-900);color:var(--color-accent-300);display:flex;align-items:center;justify-content:center;font-size:22px"><i class="{{ c.icon }}"></i></span>
+                <span style="font-size:12.5px;font-weight:500;text-align:center;line-height:1.25">{{ c.name }}</span>
+              </button>
+            </sc-for>
+          </div>
+        </section>
+
+        <section style="display:flex;flex-direction:column;gap:12px">
+          <h2 style="margin:0;font-size:19px;font-weight:500;letter-spacing:-0.01em">Offers and promotions</h2>
+          <div style="display:flex;gap:12px;overflow-x:auto;padding-bottom:4px">
+            <sc-for list="{{ offers }}" as="o" hint-placeholder-count="4">
+              <button onClick="{{ o.go }}" style="flex:0 0 min(300px,84%);text-align:left;background:var(--color-surface);border:1px solid var(--color-divider);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px" style-hover="border-color:var(--color-accent-700)">
+                <span style="display:inline-flex;align-self:flex-start;align-items:center;gap:6px;font-size:11.5px;font-weight:500;color:var(--color-accent-300);background:var(--color-accent-900);border-radius:999px;padding:3px 9px"><i class="ph-fill ph-tag"></i>Offer</span>
+                <span style="font-size:16px;font-weight:500;line-height:1.3">{{ o.title }}</span>
+                <span style="font-size:13px;line-height:1.45;color:var(--color-neutral-400)">{{ o.text }}</span>
+                <span style="font-size:13px;font-weight:500;color:var(--color-accent)">{{ o.biz }}</span>
+              </button>
+            </sc-for>
+          </div>
+        </section>
+
+        <sc-for list="{{ rows }}" as="row" hint-placeholder-count="3">
+          <section style="display:flex;flex-direction:column;gap:12px">
+            <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px">
+              <div style="display:flex;flex-direction:column;gap:2px"><h2 style="margin:0;font-size:19px;font-weight:500;letter-spacing:-0.01em">{{ row.title }}</h2><span style="font-size:13px;color:var(--color-neutral-400)">{{ row.sub }}</span></div>
+              <button onClick="{{ row.all }}" style="flex:none;background:none;border:none;color:var(--color-accent);font-weight:500;font-size:13.5px;padding:6px 0">See all</button>
+            </div>
+            <div style="display:flex;gap:12px;overflow-x:auto;padding-bottom:4px">
+              <sc-for list="{{ row.items }}" as="c" hint-placeholder-count="4">
+                <button data-qa="biz-{{ c.id }}" onClick="{{ c.open }}" style="flex:0 0 min(290px,82%);text-align:left;background:var(--color-surface);border:1px solid var(--color-divider);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px" style-hover="border-color:var(--color-accent-700);box-shadow:0 4px 16px rgba(0,0,0,0.08)">
+                  <div style="display:flex;gap:12px;align-items:center;min-width:0">
+                    <span style="width:48px;height:48px;flex:none;border-radius:12px;background:{{ c.tone }};color:var(--color-text);display:flex;align-items:center;justify-content:center;font-weight:500;font-size:16px;overflow:hidden"><sc-if value="{{ c.hasLogo }}"><span role="img" aria-label="Logo" style="width:100%;height:100%;background-image:{{ c.logoUrl }};background-size:cover;background-position:center"></span></sc-if><sc-if value="{{ c.noLogo }}">{{ c.ini }}</sc-if></span>
+                    <div style="min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ c.name }}</span><span style="font-size:12.5px;color:var(--color-neutral-400);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ c.catName }} · {{ c.locName }}</span></div>
+                  </div>
+                  <div style="display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:12.5px;color:var(--color-neutral-300)">
+                    <span style="display:flex;align-items:center;gap:4px;font-weight:500"><i class="ph-fill ph-star" style="color:var(--color-accent-400)"></i>{{ c.rating }}<span style="font-weight:500;color:var(--color-neutral-400)">{{ c.reviews }}</span></span>
+                    <span style="white-space:nowrap">{{ c.km }}</span>
+                    <span style="color:{{ c.openFg }};font-weight:500;white-space:nowrap">{{ c.openLabel }}</span>
+                  </div>
+                  <div style="display:flex;flex-wrap:wrap;gap:6px">
+                    <sc-if value="{{ c.verified }}"><span style="display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:500;color:var(--color-accent-300);background:var(--color-accent-900);border-radius:999px;padding:3px 8px"><i class="ph-fill ph-seal-check"></i>Verified</span></sc-if>
+                    <sc-if value="{{ c.featured }}"><span style="font-size:11.5px;font-weight:500;color:var(--color-accent-300);background:var(--color-accent-900);border-radius:999px;padding:3px 8px">Featured</span></sc-if>
+                    <sc-if value="{{ c.near }}"><span style="font-size:11.5px;font-weight:500;color:var(--color-neutral-300);background:var(--color-neutral-900);border-radius:999px;padding:3px 8px">In your locality</span></sc-if>
+                  </div>
+                </button>
+              </sc-for>
+            </div>
+          </section>
+        </sc-for>
+
+        <section style="display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;flex-direction:column;gap:2px"><h2 style="margin:0;font-size:19px;font-weight:500;letter-spacing:-0.01em">Popular local services</h2><span style="font-size:13px;color:var(--color-neutral-400)">Most booked on OneStop Local</span></div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px">
+            <sc-for list="{{ popular }}" as="p" hint-placeholder-count="6">
+              <button onClick="{{ p.go }}" style="text-align:left;display:flex;align-items:center;gap:12px;background:var(--color-surface);border:1px solid var(--color-divider);border-radius:12px;padding:12px 14px;min-height:64px" style-hover="border-color:var(--color-accent-700)">
+                <span style="width:36px;height:36px;flex:none;border-radius:10px;background:var(--color-accent-900);color:var(--color-accent);display:flex;align-items:center;justify-content:center;font-size:18px"><i class="{{ p.icon }}"></i></span>
+                <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;font-weight:500">{{ p.name }}</span><span style="font-size:12.5px;color:var(--color-neutral-400)">{{ p.sub }}</span></span>
+                <i class="ph ph-caret-right" style="color:var(--color-neutral-500)"></i>
+              </button>
+            </sc-for>
+          </div>
+        </section>
+
+        <p style="margin:8px 0 0;font-size:12.5px;line-height:1.5;color:var(--color-neutral-400);max-width:720px">Demo data: every business, transaction and review here is illustrative sample data. Your changes are saved in this browser only. No server is connected and no real money moves.</p>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isSearch }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <sc-if value="{{ showPageSearch }}">
+          <div style="display:flex;gap:8px;align-items:center;background:var(--color-surface);border:1px solid var(--color-neutral-700);border-radius:12px;padding:4px 4px 4px 12px">
+            <i class="ph ph-magnifying-glass" style="color:var(--color-neutral-400);font-size:19px"></i>
+            <input data-qa="search-input" aria-label="Search" placeholder="What are you looking for today?" value="{{ q }}" onChange="{{ setQ }}" onKeyDown="{{ qKey }}" style="flex:1;min-width:0;border:none;outline:none;font-size:16px;background:transparent;min-height:40px">
+            <sc-if value="{{ hasQ }}"><button aria-label="Clear search" onClick="{{ clearQ }}" style="width:40px;height:40px;border:none;background:none;color:var(--color-neutral-400);font-size:18px"><i class="ph ph-x"></i></button></sc-if>
+          </div>
+        </sc-if>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+          <div style="display:flex;background:var(--color-surface);border:1px solid var(--color-neutral-700);border-radius:999px;padding:3px">
+            <sc-for list="{{ kinds }}" as="k"><button data-qa="f-kind-{{ k.id }}" onClick="{{ k.go }}" style="border:none;border-radius:999px;padding:0 14px;min-height:32px;font-size:13px;font-weight:500;background:{{ k.bg }};color:{{ k.fg }}">{{ k.label }}</button></sc-for>
+          </div>
+          <select data-qa="f-cat" aria-label="Category" data-v="{{ f.cat }}" value="{{ f.cat }}" onChange="{{ setCat }}" style="min-height:40px;border:1px solid var(--color-neutral-700);border-radius:999px;padding:0 12px;background:var(--color-surface);font-size:13.5px;max-width:220px"><option value="">All categories</option><sc-for list="{{ allCats }}" as="c"><option value="{{ c.id }}" label="{{ c.name }}"></option></sc-for></select>
+          <select data-qa="f-dist" aria-label="Distance" value="{{ f.maxKm }}" onChange="{{ setDist }}" style="min-height:40px;border:1px solid var(--color-neutral-700);border-radius:999px;padding:0 12px;background:var(--color-surface);font-size:13.5px"><option value="">Any distance</option><option value="1">Within 1 km</option><option value="2">Within 2 km</option><option value="3">Within 3 km</option><option value="5">Within 5 km</option></select>
+          <select data-qa="f-rating" aria-label="Rating" value="{{ f.minRating }}" onChange="{{ setRating }}" style="min-height:40px;border:1px solid var(--color-neutral-700);border-radius:999px;padding:0 12px;background:var(--color-surface);font-size:13.5px"><option value="">Any rating</option><option value="4">4.0 and above</option><option value="4.5">4.5 and above</option></select>
+          <select data-qa="f-price" aria-label="Price" value="{{ f.price }}" onChange="{{ setPrice }}" style="min-height:40px;border:1px solid var(--color-neutral-700);border-radius:999px;padding:0 12px;background:var(--color-surface);font-size:13.5px"><option value="">Any price</option><option value="u200">Under ₹200</option><option value="m500">₹200 – ₹500</option><option value="m1000">₹500 – ₹1,000</option><option value="o1000">Over ₹1,000</option></select>
+          <button data-qa="f-open" aria-pressed="{{ f.openNow }}" onClick="{{ toggleOpen }}" style="min-height:40px;border:1px solid {{ openBd }};border-radius:999px;padding:0 14px;background:{{ openBg }};color:{{ openFg }};font-size:13.5px;font-weight:500;white-space:nowrap">Open now</button>
+          <button data-qa="f-avail" aria-pressed="{{ f.available }}" onClick="{{ toggleAvail }}" style="min-height:40px;border:1px solid {{ availBd }};border-radius:999px;padding:0 14px;background:{{ availBg }};color:{{ availFg }};font-size:13.5px;font-weight:500;white-space:nowrap">Taking requests</button>
+          <select data-qa="f-sort" aria-label="Sort" value="{{ f.sort }}" onChange="{{ setSort }}" style="min-height:40px;border:1px solid var(--color-neutral-700);border-radius:999px;padding:0 12px;background:var(--color-surface);font-size:13.5px;font-weight:500"><option value="relevance">Sort: Relevance</option><option value="distance">Sort: Distance</option><option value="rating">Sort: Rating</option></select>
+          <sc-if value="{{ hasFilters }}"><button onClick="{{ clearFilters }}" style="background:none;border:none;color:var(--color-accent);font-weight:500;font-size:13.5px;min-height:40px;padding:0 6px">Clear filters</button></sc-if>
+        </div>
+        <span data-qa="result-count" style="font-size:13.5px;color:var(--color-neutral-400)">{{ resultLabel }}</span>
+        <sc-if value="{{ noResults }}">
+          <div style="background:var(--color-surface);border:1px dashed var(--color-neutral-700);border-radius:14px;padding:32px 20px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center">
+            <i class="ph ph-magnifying-glass" style="font-size:30px;color:var(--color-neutral-500)"></i>
+            <span style="font-size:16px;font-weight:500">No matches nearby</span>
+            <span style="font-size:13.5px;color:var(--color-neutral-400);max-width:360px">Try a broader search, a different category, or remove some filters.</span>
+            <button onClick="{{ clearFilters }}" style="margin-top:6px;background:var(--color-surface);color:var(--color-accent-200);border:1px solid var(--color-neutral-700);border-radius:10px;min-height:42px;padding:0 16px;font-weight:500">Clear filters</button>
+          </div>
+        </sc-if>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:12px">
+          <sc-for list="{{ results }}" as="c" hint-placeholder-count="6">
+            <div style="background:var(--color-surface);border:1px solid {{ c.border }};border-radius:14px;display:flex;flex-direction:column;overflow:hidden">
+              <button data-qa="biz-{{ c.id }}" onClick="{{ c.open }}" style="text-align:left;background:none;border:none;padding:14px;display:flex;flex-direction:column;gap:10px;flex:1" style-hover="background:var(--color-neutral-900)">
+                <div style="display:flex;gap:12px;align-items:center;min-width:0">
+                  <span style="width:48px;height:48px;flex:none;border-radius:12px;background:{{ c.tone }};color:var(--color-text);display:flex;align-items:center;justify-content:center;font-weight:500;font-size:16px;overflow:hidden"><sc-if value="{{ c.hasLogo }}"><span role="img" aria-label="Logo" style="width:100%;height:100%;background-image:{{ c.logoUrl }};background-size:cover;background-position:center"></span></sc-if><sc-if value="{{ c.noLogo }}">{{ c.ini }}</sc-if></span>
+                  <div style="min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:500">{{ c.name }}</span><span style="font-size:12.5px;color:var(--color-neutral-400)">{{ c.catName }} · {{ c.locName }}</span></div>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:12.5px;color:var(--color-neutral-300)">
+                  <span style="display:flex;align-items:center;gap:4px;font-weight:500"><i class="ph-fill ph-star" style="color:var(--color-accent-400)"></i>{{ c.rating }}<span style="font-weight:500;color:var(--color-neutral-400)">{{ c.reviews }}</span></span>
+                  <span style="white-space:nowrap">{{ c.km }}</span>
+                  <span style="color:{{ c.openFg }};font-weight:500;white-space:nowrap">{{ c.openLabel }}</span>
+                  <sc-if value="{{ c.verified }}"><span style="display:inline-flex;align-items:center;gap:4px;font-weight:500;color:var(--color-accent-300)"><i class="ph-fill ph-seal-check"></i>Verified</span></sc-if>
+                  <sc-if value="{{ c.featured }}"><span style="font-size:11.5px;font-weight:500;color:var(--color-accent-300);background:var(--color-accent-900);border-radius:999px;padding:2px 8px">Featured</span></sc-if>
+                </div>
+                <sc-if value="{{ c.hasHits }}">
+                  <div style="display:flex;flex-direction:column;gap:4px;border-top:1px solid var(--color-divider);padding-top:8px">
+                    <sc-for list="{{ c.hits }}" as="h"><div style="display:flex;justify-content:space-between;gap:10px;font-size:13px"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ h.name }}</span><span style="font-weight:500;flex:none">{{ h.price }}</span></div></sc-for>
+                  </div>
+                </sc-if>
+              </button>
+              <div style="border-top:1px solid var(--color-divider);padding:6px 8px 6px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px">
+                <span style="font-size:12.5px;color:var(--color-neutral-400);white-space:nowrap">{{ c.priceRange }}</span>
+                <button data-qa="cmp-{{ c.id }}" aria-pressed="{{ c.inCmp }}" onClick="{{ c.toggleCmp }}" style="display:flex;align-items:center;gap:6px;background:none;border:none;color:{{ c.cmpFg }};font-size:13px;font-weight:500;min-height:36px;padding:0 8px;border-radius:8px" style-hover="background:var(--color-accent-900)"><i class="{{ c.cmpIcon }}" style="font-size:17px"></i>Compare</button>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+        <sc-if value="{{ hasCmp }}">
+          <div style="position:sticky;bottom:{{ cmpBottom }};z-index:15;display:flex;justify-content:center">
+            <div style="display:flex;align-items:center;gap:12px;background:var(--color-surface);color:var(--color-text);border-radius:14px;padding:8px 8px 8px 16px;box-shadow:0 10px 30px rgba(0,0,0,0.3)">
+              <span style="font-size:14px;font-weight:500">{{ cmpLabel }}</span>
+              <button onClick="{{ clearCmp }}" style="background:none;border:none;color:var(--color-neutral-400);font-size:13px;font-weight:500;min-height:40px;padding:0 6px">Clear</button>
+              <button data-qa="compare-open" disabled="{{ cmpDisabled }}" onClick="{{ openCompare }}" style="background:var(--color-accent-900);color:var(--color-accent-100);border:1px solid var(--color-accent);border-radius:10px;min-height:40px;padding:0 16px;font-weight:500">Compare</button>
+            </div>
+          </div>
+        </sc-if>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isBiz }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <sc-if value="{{ bizMissing }}"><div style="background:var(--color-surface);border-radius:14px;padding:24px;color:var(--color-neutral-400)">This business is no longer listed.</div></sc-if>
+        <sc-if value="{{ bizFound }}">
+          <section style="background:var(--color-surface);border:1px solid var(--color-divider);border-radius:16px;padding:clamp(14px,3vw,24px);display:flex;flex-direction:column;gap:14px">
+            <div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap">
+              <span style="width:64px;height:64px;flex:none;border-radius:16px;background:{{ bz.tone }};color:var(--color-text);display:flex;align-items:center;justify-content:center;font-weight:500;font-size:22px;overflow:hidden"><sc-if value="{{ bz.hasLogo }}"><span role="img" aria-label="Logo" style="width:100%;height:100%;background-image:{{ bz.logoUrl }};background-size:cover;background-position:center"></span></sc-if><sc-if value="{{ bz.noLogo }}">{{ bz.ini }}</sc-if></span>
+              <div style="flex:1 1 240px;min-width:0;display:flex;flex-direction:column;gap:4px">
+                <h1 data-qa="biz-name" style="margin:0;font-size:clamp(20px,3.4vw,28px);font-weight:500;letter-spacing:-0.02em;line-height:1.15">{{ bz.name }}</h1>
+                <span style="font-size:14px;color:var(--color-neutral-400)">{{ bz.catName }} · {{ bz.locName }} · {{ bz.km }}</span>
+                <div style="display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:13.5px;margin-top:4px">
+                  <span style="display:flex;align-items:center;gap:4px;font-weight:500;white-space:nowrap"><i class="ph-fill ph-star" style="color:var(--color-accent-400)"></i>{{ bz.rating }}<span style="font-weight:500;color:var(--color-neutral-400)">{{ bz.reviews }}</span></span>
+                  <span style="color:{{ bz.openFg }};font-weight:500;white-space:nowrap">{{ bz.openLabel }}</span>
+                  <span style="color:var(--color-neutral-400)">{{ bz.hours }}</span>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px">
+                  <span style="display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:500;color:{{ bz.verFg }};background:{{ bz.verBg }};border-radius:999px;padding:4px 9px"><i class="{{ bz.verIcon }}"></i>{{ bz.verLabel }}</span>
+                  <sc-if value="{{ bz.featured }}"><span style="font-size:12px;font-weight:500;color:var(--color-accent-300);background:var(--color-accent-900);border-radius:999px;padding:4px 9px">Featured</span></sc-if>
+                  <sc-if value="{{ bz.pro }}"><span style="font-size:12px;font-weight:500;color:var(--color-accent-200);background:var(--color-accent-900);border-radius:999px;padding:4px 9px">{{ bz.planLabel }}</span></sc-if>
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <a href="{{ bz.tel }}" style="display:flex;align-items:center;gap:6px;border:1px solid var(--color-neutral-700);border-radius:10px;min-height:42px;padding:0 14px;font-weight:500;font-size:14px;color:var(--color-accent-200);background:var(--color-surface);text-decoration:none"><i class="ph ph-phone"></i>Call</a>
+                <button data-qa="fav" aria-pressed="{{ bz.isFav }}" onClick="{{ toggleFav }}" style="display:flex;align-items:center;gap:6px;border:1px solid var(--color-neutral-700);border-radius:10px;min-height:42px;padding:0 14px;font-weight:500;font-size:14px;color:{{ bz.favFg }};background:var(--color-surface)"><i class="{{ bz.favIcon }}"></i>{{ bz.favLabel }}</button>
+              </div>
+            </div>
+            <sc-if value="{{ bz.blocked }}"><div data-qa="biz-unavailable" style="display:flex;gap:10px;align-items:flex-start;background:#3a2329;color:#f2aaa8;border-radius:12px;padding:12px 14px;font-size:14px;font-weight:500"><i class="ph-fill ph-warning-circle" style="font-size:18px;flex:none"></i>{{ bz.blockedText }}</div></sc-if>
+          </section>
+
+          <section data-qa="trust-passport" style="background:var(--color-surface);border:1px solid var(--color-divider);border-radius:16px;padding:clamp(14px,3vw,22px);display:flex;flex-direction:column;gap:14px">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
+              <div style="display:flex;gap:10px;align-items:center"><span style="width:36px;height:36px;border-radius:10px;background:var(--color-surface);color:var(--color-accent-300);display:flex;align-items:center;justify-content:center;font-size:19px"><i class="ph-fill ph-shield-check"></i></span><div style="display:flex;flex-direction:column"><span style="font-size:16px;font-weight:500">Local Trust Passport</span><span style="font-size:12.5px;color:var(--color-neutral-400)">Calculated from transactions on OneStop Local</span></div></div>
+              <sc-if value="{{ bz.demo }}"><span style="font-size:11.5px;font-weight:500;color:#e3c287;background:#332d22;border-radius:999px;padding:4px 9px;white-space:nowrap">Illustrative demo data</span></sc-if>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px">
+              <sc-for list="{{ tpTop }}" as="t"><div style="background:var(--color-neutral-900);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:2px"><span data-qa="tp-{{ t.k }}" style="font-size:20px;font-weight:500;color:var(--color-accent-200)">{{ t.value }}</span><span style="font-size:12.5px;color:var(--color-neutral-400)">{{ t.label }}</span></div></sc-for>
+            </div>
+            <button data-qa="open-passport" onClick="{{ openPassport }}" style="align-self:flex-start;display:flex;align-items:center;gap:6px;background:none;border:none;color:var(--color-accent);font-weight:500;font-size:14px;min-height:36px;padding:0">View full Trust Passport<i class="ph ph-arrow-right"></i></button>
+          </section>
+
+          <div style="display:flex;gap:4px;border-bottom:1px solid var(--color-divider);overflow-x:auto">
+            <sc-for list="{{ bizTabs }}" as="t"><button data-qa="tab-{{ t.id }}" onClick="{{ t.go }}" style="background:none;border:none;border-bottom:3px solid {{ t.bd }};color:{{ t.fg }};font-weight:500;font-size:14.5px;min-height:46px;padding:0 14px;white-space:nowrap">{{ t.label }}</button></sc-for>
+          </div>
+
+          <sc-if value="{{ tabServices }}">
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <sc-for list="{{ services }}" as="v" hint-placeholder-count="4">
+                <div style="background:var(--color-surface);border:1px solid var(--color-divider);border-radius:14px;padding:14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+                  <div style="flex:1 1 200px;min-width:0;display:flex;flex-direction:column;gap:3px"><span style="font-size:15px;font-weight:500">{{ v.name }}</span><span style="font-size:13px;color:var(--color-neutral-400)">{{ v.meta }}</span><sc-if value="{{ v.hasDesc }}"><span style="font-size:13px;color:var(--color-neutral-300)">{{ v.desc }}</span></sc-if></div>
+                  <span style="font-size:16px;font-weight:500;color:var(--color-accent-200)">{{ v.price }}</span>
+                  <button data-qa="book-{{ v.id }}" disabled="{{ v.disabled }}" onClick="{{ v.book }}" style="background:var(--color-accent-900);color:var(--color-accent-100);border:1px solid var(--color-accent);border-radius:10px;min-height:44px;padding:0 18px;font-weight:500;font-size:14.5px" style-hover="background:var(--color-accent-800)">Book</button>
+                </div>
+              </sc-for>
+              <sc-if value="{{ noServices }}"><div style="background:var(--color-surface);border-radius:14px;padding:20px;color:var(--color-neutral-400);font-size:14px">No services listed right now.</div></sc-if>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ tabProducts }}">
+            <div style="display:flex;flex-direction:column;gap:18px">
+              <sc-for list="{{ groups }}" as="g" hint-placeholder-count="2">
+                <div style="display:flex;flex-direction:column;gap:10px">
+                  <span style="font-size:13px;font-weight:500;letter-spacing:0.04em;text-transform:uppercase;color:var(--color-neutral-400)">{{ g.name }}</span>
+                  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px">
+                    <sc-for list="{{ g.items }}" as="p">
+                      <div style="background:var(--color-surface);border:1px solid var(--color-divider);border-radius:14px;padding:12px;display:flex;gap:12px;align-items:center">
+                        <button onClick="{{ p.view }}" aria-label="{{ p.name }} details" style="width:64px;height:64px;flex:none;border-radius:12px;border:none;background:var(--color-accent-900);color:var(--color-accent-300);display:flex;align-items:center;justify-content:center;font-size:26px;overflow:hidden;padding:0"><sc-if value="{{ p.hasImg }}"><span role="img" aria-label="{{ p.name }}" style="width:100%;height:100%;background-image:{{ p.imgUrl }};background-size:cover;background-position:center"></span></sc-if><sc-if value="{{ p.noImg }}"><i class="{{ p.icon }}"></i></sc-if></button>
+                        <button onClick="{{ p.view }}" style="flex:1;min-width:0;text-align:left;background:none;border:none;padding:0;display:flex;flex-direction:column;gap:3px">
+                          <span style="font-size:14px;font-weight:500;line-height:1.3">{{ p.name }}</span>
+                          <span style="display:flex;gap:6px;align-items:baseline"><span style="font-size:15px;font-weight:500;color:var(--color-accent-200)">{{ p.price }}</span><sc-if value="{{ p.showMrp }}"><span style="font-size:12.5px;color:var(--color-neutral-400);text-decoration:line-through">{{ p.mrp }}</span></sc-if></span>
+                          <span style="font-size:12px;font-weight:500;color:{{ p.stockFg }}">{{ p.stockLabel }}</span>
+                        </button>
+                        <sc-if value="{{ p.showAdd }}"><button data-qa="add-{{ p.id }}" disabled="{{ p.addDisabled }}" onClick="{{ p.add }}" style="flex:none;background:var(--color-surface);color:var(--color-accent);border:1.5px solid var(--color-accent);border-radius:10px;min-height:40px;padding:0 14px;font-weight:500;font-size:14px" style-hover="background:var(--color-accent-900)">Add</button></sc-if>
+                        <sc-if value="{{ p.showQty }}">
+                          <div style="flex:none;display:flex;align-items:center;border:1.5px solid var(--color-accent);border-radius:10px;overflow:hidden">
+                            <button aria-label="Remove one" onClick="{{ p.dec }}" style="width:36px;height:38px;border:none;background:var(--color-accent-900);color:var(--color-accent-300);font-size:16px"><i class="ph ph-minus"></i></button>
+                            <span data-qa="qty-{{ p.id }}" style="min-width:28px;text-align:center;font-weight:500;color:var(--color-accent-300)">{{ p.qty }}</span>
+                            <button aria-label="Add one" data-qa="inc-{{ p.id }}" onClick="{{ p.inc }}" style="width:36px;height:38px;border:none;background:var(--color-accent-900);color:var(--color-accent-300);font-size:16px"><i class="ph ph-plus"></i></button>
+                          </div>
+                        </sc-if>
+                      </div>
+                    </sc-for>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ tabReviews }}">
+            <div style="display:flex;flex-direction:column;gap:12px">
+              <div style="background:var(--color-surface);border:1px solid var(--color-divider);border-radius:14px;padding:16px;display:flex;gap:20px;flex-wrap:wrap;align-items:center">
+                <div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:34px;font-weight:500;color:var(--color-accent-200);line-height:1">{{ bz.rating }}</span><span style="font-size:13px;color:var(--color-neutral-400)">{{ bz.reviewsLong }}</span></div>
+                <div style="flex:1 1 200px;display:flex;flex-direction:column;gap:4px">
+                  <sc-for list="{{ dist }}" as="d"><div style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--color-neutral-400)"><span style="width:12px">{{ d.n }}</span><div style="flex:1;height:7px;border-radius:4px;background:var(--color-neutral-900);overflow:hidden"><div style="height:100%;width:{{ d.pct }};background:var(--color-accent-400);border-radius:4px"></div></div><span style="width:24px;text-align:right">{{ d.count }}</span></div></sc-for>
+                </div>
+              </div>
+              <span style="font-size:12.5px;color:var(--color-neutral-400)">Only customers with a completed booking or order can review. Reported reviews are checked by OneStop Local.</span>
+              <sc-for list="{{ reviews }}" as="r" hint-placeholder-count="3">
+                <div style="background:var(--color-surface);border:1px solid var(--color-divider);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px">
+                  <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><span style="font-size:14px;font-weight:500">{{ r.name }}</span><span style="font-size:12.5px;color:var(--color-neutral-400)">{{ r.at }}</span></div>
+                  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span style="color:var(--color-accent-400);font-size:14px;letter-spacing:1px">{{ r.stars }}</span><span style="display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:500;color:var(--color-accent-300)"><i class="ph-fill ph-check-circle"></i>{{ r.verified }}</span></div>
+                  <sc-if value="{{ r.hasText }}"><span style="font-size:14px;line-height:1.5;color:var(--color-neutral-300)">{{ r.text }}</span></sc-if>
+                  <sc-if value="{{ r.hasReply }}"><div style="background:var(--color-neutral-900);border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.45;color:var(--color-neutral-300)"><span style="font-weight:500;color:var(--color-accent-200)">Reply from the business: </span>{{ r.reply }}</div></sc-if>
+                </div>
+              </sc-for>
+              <sc-if value="{{ noReviews }}"><div style="background:var(--color-surface);border-radius:14px;padding:20px;color:var(--color-neutral-400);font-size:14px">No reviews yet.</div></sc-if>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ tabAbout }}">
+            <div style="background:var(--color-surface);border:1px solid var(--color-divider);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:14px">
+              <p style="margin:0;font-size:14.5px;line-height:1.55;color:var(--color-neutral-300);text-wrap:pretty">{{ bz.desc }}</p>
+              <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:12px">
+                <sc-for list="{{ about }}" as="a"><div style="display:flex;gap:10px;align-items:flex-start"><i class="{{ a.icon }}" style="font-size:19px;color:var(--color-accent);margin-top:1px"></i><div style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:12px;color:var(--color-neutral-400)">{{ a.label }}</span><span style="font-size:14px;font-weight:500;overflow-wrap:anywhere">{{ a.value }}</span></div></div></sc-for>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ bizCart }}">
+            <div style="position:sticky;bottom:{{ cmpBottom }};z-index:15;display:flex;justify-content:center">
+              <button data-qa="view-cart" onClick="{{ goCart }}" style="display:flex;align-items:center;gap:14px;background:var(--color-accent-900);color:var(--color-accent-100);border:1px solid var(--color-accent);border-radius:14px;min-height:52px;padding:0 20px;font-weight:500;font-size:15px;box-shadow:0 0 28px -8px var(--color-accent)"><i class="ph-fill ph-shopping-cart" style="font-size:20px"></i>{{ bizCartLabel }}<span>View cart</span></button>
+            </div>
+          </sc-if>
+        </sc-if>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isBook }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;flex-direction:column;gap:14px;max-width:760px">
+        <div style="display:flex;flex-direction:column;gap:2px"><h1 style="margin:0;font-size:24px;font-weight:500;letter-spacing:-0.02em">Book a service</h1><span style="font-size:14px;color:var(--color-neutral-400)">{{ bkBiz }}</span></div>
+        <section style="background:var(--color-surface);border:1px solid var(--color-divider);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px">
+          <span style="font-size:14px;font-weight:500">1. Service</span>
+          <sc-for list="{{ bkSvcs }}" as="v">
+            <button data-qa="pick-svc-{{ v.id }}" onClick="{{ v.pick }}" style="display:flex;align-items:center;gap:12px;text-align:left;border:1.5px solid {{ v.bd }};background:{{ v.bg }};border-radius:12px;padding:12px;min-height:52px">
+              <i class="{{ v.icon }}" style="font-size:20px;color:var(--color-accent)"></i>
+              <span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:14.5px;font-weight:500">{{ v.name }}</span><span style="font-size:12.5px;color:var(--color-neutral-400)">{{ v.dur }}</span></span>
+              <span style="font-weight:500;color:var(--color-accent-200)">{{ v.price }}</span>
+            </button>
+          </sc-for>
+        </section>
+        <section style="background:var(--color-surface);border:1px solid var(--color-divider);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px">
+          <span style="font-size:14px;font-weight:500">2. Preferred date and time</span>
+          <div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:2px">
+            <sc-for list="{{ bkDays }}" as="d"><button data-qa="day-{{ d.i }}" onClick="{{ d.pick }}" style="flex:none;min-width:64px;display:flex;flex-direction:column;align-items:center;gap:2px;border:1.5px solid {{ d.bd }};background:{{ d.bg }};color:{{ d.fg }};border-radius:12px;padding:8px 10px"><span style="font-size:13px;font-weight:500">{{ d.label }}</span><span style="font-size:12px">{{ d.sub }}</span></button></sc-for>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px">
+            <sc-for list="{{ bkSlots }}" as="t"><button data-qa="slot-{{ t.i }}" disabled="{{ t.full }}" onClick="{{ t.pick }}" style="display:flex;flex-direction:column;align-items:center;gap:1px;border:1.5px solid {{ t.bd }};background:{{ t.bg }};color:{{ t.fg }};border-radius:10px;padding:8px 6px;min-height:50px"><span style="font-size:14px;font-weight:500">{{ t.time }}</span><span style="font-size:11.5px;white-space:nowrap">{{ t.left }}</span></button></sc-for>
+          </div>
+          <sc-if value="{{ noSlots }}"><span style="font-size:13.5px;color:var(--color-neutral-400)">{{ noSlotsText }}</span></sc-if>
+        </section>
+        <section style="background:var(--color-surface);border:1px solid var(--color-divider);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px">
+          <span style="font-size:14px;font-weight:500">3. Where</span>
+          <div style="display:flex;background:var(--color-neutral-900);border-radius:10px;padding:3px;align-self:flex-start">
+            <sc-for list="{{ bkModes }}" as="m"><button data-qa="mode-{{ m.id }}" onClick="{{ m.pick }}" style="border:none;border-radius:8px;min-height:38px;padding:0 14px;font-weight:500;font-size:13.5px;background:{{ m.bg }};color:{{ m.fg }}">{{ m.label }}</button></sc-for>
+          </div>
+          <sc-if value="{{ bkHome }}">
+            <sc-if value="{{ hasSavedAddr }}"><div style="display:flex;gap:6px;flex-wrap:wrap"><sc-for list="{{ savedAddr }}" as="a"><button onClick="{{ a.pick }}" style="border:1px solid var(--color-neutral-700);background:var(--color-surface);border-radius:999px;padding:0 12px;min-height:34px;font-size:12.5px;font-weight:500">{{ a.label }}</button></sc-for></div></sc-if>
+            <textarea data-qa="address" aria-label="Visit address" placeholder="House or room number, building, street" value="{{ bk.address }}" onChange="{{ setBkAddr }}" rows="2" style="width:100%;border:1px solid var(--color-neutral-700);border-radius:10px;padding:10px 12px;font-size:15px;resize:vertical"></textarea>
+          </sc-if>
+          <sc-if value="{{ bkShop }}"><span style="font-size:14px;color:var(--color-neutral-300)">At the shop: {{ bkShopAddr }}</span></sc-if>
+        </section>
+        <section style="background:var(--color-surface);border:1px solid var(--color-divider);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px">
+          <label for="bk-problem" style="font-size:14px;font-weight:500">4. Describe the problem</label>
+          <textarea id="bk-problem" data-qa="problem" placeholder="What needs fixing? Any details that help the provider prepare." value="{{ bk.problem }}" onChange="{{ setBkProblem }}" rows="3" style="width:100%;border:1px solid var(--color-neutral-700);border-radius:10px;padding:10px 12px;font-size:15px;resize:vertical"></textarea>
+          <span style="font-size:12.5px;color:var(--color-neutral-400)">At least 10 characters.</span>
+        </section>
+        <section style="background:var(--color-surface);border:1px solid var(--color-divider);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;justify-content:space-between;gap:12px;font-size:14.5px"><span>{{ bkSumName }}</span><span style="font-weight:500">{{ bkSumPrice }}</span></div>
+          <span style="font-size:13px;color:var(--color-neutral-400)">{{ bkSumWhen }}</span>
+          <span style="font-size:13px;color:var(--color-neutral-400)">You pay after the job is done, by UPI or cash. The provider confirms or declines the request first.</span>
+          <sc-if value="{{ hasErr }}"><div data-qa="form-error" role="alert" style="background:#3a2329;color:#f2aaa8;border-radius:10px;padding:10px 12px;font-size:14px;font-weight:500">{{ err }}</div></sc-if>
+          <button data-qa="confirm-booking" onClick="{{ confirmBooking }}" style="background:var(--color-accent-900);color:var(--color-accent-100);border:1px solid var(--color-accent);border-radius:12px;min-height:50px;font-weight:500;font-size:16px" style-hover="background:var(--color-accent-800)">Confirm booking</button>
+        </section>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isCart }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;flex-direction:column;gap:14px;max-width:760px">
+        <h1 style="margin:0;font-size:24px;font-weight:500;letter-spacing:-0.02em">Cart</h1>
+        <sc-if value="{{ cartEmpty }}">
+          <div style="background:var(--color-surface);border:1px dashed var(--color-neutral-700);border-radius:14px;padding:32px 20px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center">
+            <i class="ph ph-shopping-cart" style="font-size:32px;color:var(--color-neutral-500)"></i><span style="font-size:16px;font-weight:500">Your cart is empty</span><span style="font-size:13.5px;color:var(--color-neutral-400)">Browse a local shop and add items.</span>
+            <button onClick="{{ browseShops }}" style="margin-top:6px;background:var(--color-accent-900);color:var(--color-accent-100);border:1px solid var(--color-accent);border-radius:10px;min-height:44px;padding:0 18px;font-weight:500">Browse shops</button>
+          </div>
+        </sc-if>
+        <sc-if value="{{ cartFull }}">
+          <section style="background:var(--color-surface);border:1px solid var(--color-divider);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px">
+            <button onClick="{{ cartBizOpen }}" style="align-self:flex-start;background:none;border:none;padding:0;font-size:15px;font-weight:500;color:var(--color-accent-200);display:flex;align-items:center;gap:6px"><i class="ph ph-storefront"></i>{{ cartBizName }}</button>
+            <sc-for list="{{ lines }}" as="l">
+              <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-top:1px solid var(--color-divider);padding-top:12px">
+                <div style="flex:1 1 180px;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:14.5px;font-weight:500">{{ l.name }}</span><span style="font-size:12.5px;color:var(--color-neutral-400)">{{ l.unit }}</span><sc-if value="{{ l.warn }}"><span style="font-size:12.5px;color:#f2aaa8;font-weight:500">{{ l.warnText }}</span></sc-if></div>
+                <div style="display:flex;align-items:center;border:1px solid var(--color-neutral-700);border-radius:10px;overflow:hidden">
+                  <button aria-label="Remove one" onClick="{{ l.dec }}" style="width:38px;height:38px;border:none;background:var(--color-neutral-900)"><i class="ph ph-minus"></i></button>
+                  <span style="min-width:30px;text-align:center;font-weight:500">{{ l.qty }}</span>
+                  <button aria-label="Add one" onClick="{{ l.inc }}" style="width:38px;height:38px;border:none;background:var(--color-neutral-900)"><i class="ph ph-plus"></i></button>
+                </div>
+                <span style="min-width:70px;text-align:right;font-weight:500">{{ l.total }}</span>
+              </div>
+            </sc-for>
+          </section>
+          <section style="background:var(--color-surface);border:1px solid var(--color-divider);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px">
+            <span style="font-size:14px;font-weight:500">Pickup or delivery</span>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <sc-for list="{{ fulfils }}" as="m"><button data-qa="fulfil-{{ m.id }}" disabled="{{ m.disabled }}" onClick="{{ m.pick }}" style="flex:1 1 160px;text-align:left;border:1.5px solid {{ m.bd }};background:{{ m.bg }};border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;font-weight:500">{{ m.label }}</span><span style="font-size:12.5px;color:var(--color-neutral-400)">{{ m.sub }}</span></button></sc-for>
+            </div>
+            <sc-if value="{{ coDelivery }}">
+              <sc-if value="{{ hasSavedAddr }}"><div style="display:flex;gap:6px;flex-wrap:wrap"><sc-for list="{{ savedAddrCo }}" as="a"><button onClick="{{ a.pick }}" style="border:1px solid var(--color-neutral-700);background:var(--color-surface);border-radius:999px;padding:0 12px;min-height:34px;font-size:12.5px;font-weight:500">{{ a.label }}</button></sc-for></div></sc-if>
+              <textarea data-qa="co-address" aria-label="Delivery address" placeholder="Delivery address" value="{{ co.address }}" onChange="{{ setCoAddr }}" rows="2" style="width:100%;border:1px solid var(--color-neutral-700);border-radius:10px;padding:10px 12px;font-size:15px;resize:vertical"></textarea>
+            </sc-if>
+            <input aria-label="Note for the shop" placeholder="Note for the shop (optional)" value="{{ co.note }}" onChange="{{ setCoNote }}" style="width:100%;min-height:44px;border:1px solid var(--color-neutral-700);border-radius:10px;padding:0 12px;font-size:15px">
+          </section>
+          <section style="background:var(--color-surface);border:1px solid var(--color-divider);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px">
+            <span style="font-size:14px;font-weight:500">Payment</span>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <sc-for list="{{ payOpts }}" as="m"><button data-qa="pay-{{ m.id }}" onClick="{{ m.pick }}" style="flex:1 1 160px;text-align:left;border:1.5px solid {{ m.bd }};background:{{ m.bg }};border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:center"><i class="{{ m.icon }}" style="font-size:20px;color:var(--color-accent)"></i><span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;font-weight:500">{{ m.label }}</span><span style="font-size:12.5px;color:var(--color-neutral-400)">{{ m.sub }}</span></span></button></sc-for>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--color-divider);padding-top:12px;font-size:14px">
+              <div style="display:flex;justify-content:space-between"><span style="color:var(--color-neutral-400)">Items</span><span>{{ cartSub }}</span></div>
+              <div style="display:flex;justify-content:space-between"><span style="color:var(--color-neutral-400)">Delivery</span><span>{{ cartFee }}</span></div>
+              <div style="display:flex;justify-content:space-between;font-size:16px;font-weight:500"><span>Total</span><span data-qa="cart-total">{{ cartTotal }}</span></div>
+            </div>
+            <sc-if value="{{ hasErr }}"><div data-qa="form-error" role="alert" style="background:#3a2329;color:#f2aaa8;border-radius:10px;padding:10px 12px;font-size:14px;font-weight:500">{{ err }}</div></sc-if>
+            <button data-qa="place-order" onClick="{{ placeOrder }}" style="background:var(--color-accent-900);color:var(--color-accent-100);border:1px solid var(--color-accent);border-radius:12px;min-height:50px;font-weight:500;font-size:16px" style-hover="background:var(--color-accent-800)">{{ placeLabel }}</button>
+          </section>
+        </sc-if>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isActivity }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;flex-direction:column;gap:14px;max-width:860px">
+        <h1 style="margin:0;font-size:24px;font-weight:500;letter-spacing:-0.02em">Your activity</h1>
+        <sc-if value="{{ guest }}"><div style="background:var(--color-surface);border:1px solid var(--color-divider);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:10px;align-items:flex-start"><span style="font-size:15px;font-weight:500">Sign in to see your bookings and orders</span><button data-qa="activity-signin" onClick="{{ openSignIn }}" style="background:var(--color-accent-900);color:var(--color-accent-100);border:1px solid var(--color-accent);border-radius:10px;min-height:44px;padding:0 18px;font-weight:500">Sign in</button></div></sc-if>
+        <sc-if value="{{ signedIn }}">
+          <div style="display:flex;background:var(--color-surface);border:1px solid var(--color-divider);border-radius:12px;padding:3px;align-self:flex-start">
+            <sc-for list="{{ actTabs }}" as="t"><button data-qa="act-{{ t.id }}" onClick="{{ t.go }}" style="border:none;border-radius:9px;min-height:40px;padding:0 16px;font-weight:500;font-size:14px;background:{{ t.bg }};color:{{ t.fg }}">{{ t.label }}</button></sc-for>
+          </div>
+          <sc-for list="{{ myList }}" as="t" hint-placeholder-count="3">
+            <button data-qa="tx-{{ t.id }}" onClick="{{ t.open }}" style="text-align:left;background:var(--color-surface);border:1px solid var(--color-divider);border-radius:14px;padding:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap" style-hover="border-color:var(--color-accent-700)">
+              <span style="width:42px;height:42px;flex:none;border-radius:12px;background:var(--color-accent-900);color:var(--color-accent);display:flex;align-items:center;justify-content:center;font-size:20px"><i class="{{ t.icon }}"></i></span>
+              <span style="flex:1 1 200px;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:14.5px;font-weight:500">{{ t.title }}</span><span style="font-size:12.5px;color:var(--color-neutral-400)">{{ t.sub }}</span></span>
+              <span style="display:flex;flex-direction:column;align-items:flex-end;gap:4px"><span style="font-size:12px;font-weight:500;color:{{ t.fg }};background:{{ t.bg }};border-radius:999px;padding:3px 9px">{{ t.status }}</span><span style="font-size:14px;font-weight:500">{{ t.amount }}</span></span>
+            </button>
+          </sc-for>
+          <sc-if value="{{ myEmpty }}"><div style="background:var(--color-surface);border:1px dashed var(--color-neutral-700);border-radius:14px;padding:28px 20px;text-align:center;color:var(--color-neutral-400);font-size:14px">{{ myEmptyText }}</div></sc-if>
+        </sc-if>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isTx }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;flex-direction:column;gap:14px;max-width:760px">
+        <sc-if value="{{ txMissing }}"><div style="background:var(--color-surface);border-radius:14px;padding:24px;color:var(--color-neutral-400)">This transaction is not available. It may belong to another account or the demo data was reset.</div></sc-if>
+        <sc-if value="{{ txFound }}">
+          <section style="background:var(--color-surface);border:1px solid var(--color-divider);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px">
+            <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap">
+              <div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:12.5px;color:var(--color-neutral-400)">{{ tx.kindLabel }} {{ tx.id }}</span><span style="font-size:20px;font-weight:500;letter-spacing:-0.01em">{{ tx.title }}</span><button onClick="{{ tx.openBiz }}" style="align-self:flex-start;background:none;border:none;padding:0;color:var(--color-accent);font-weight:500;font-size:14px">{{ tx.biz }}</button></div>
+              <span data-qa="tx-status" style="font-size:13px;font-weight:500;color:{{ tx.fg }};background:{{ tx.bg }};border-radius:999px;padding:5px 12px">{{ tx.status }}</span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:0">
+              <sc-for list="{{ txSteps }}" as="s">
+                <div style="display:flex;gap:12px;align-items:stretch">
+                  <div style="display:flex;flex-direction:column;align-items:center;width:20px"><span style="width:20px;height:20px;border-radius:50%;background:{{ s.dot }};color:var(--color-text);display:flex;align-items:center;justify-content:center;font-size:12px;flex:none"><i class="{{ s.icon }}"></i></span><span style="flex:1;width:2px;background:{{ s.line }};min-height:14px"></span></div>
+                  <div style="display:flex;flex-direction:column;gap:1px;padding-bottom:12px"><span style="font-size:14px;font-weight:{{ s.weight }};color:{{ s.fg }}">{{ s.label }}</span><span style="font-size:12px;color:var(--color-neutral-400)">{{ s.at }}</span></div>
+                </div>
+              </sc-for>
+            </div>
+          </section>
+          <section style="background:var(--color-surface);border:1px solid var(--color-divider);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px">
+            <sc-for list="{{ txRows }}" as="r"><div style="display:flex;justify-content:space-between;gap:16px;font-size:14px"><span style="color:var(--color-neutral-400);flex:none">{{ r.k }}</span><span style="text-align:right;font-weight:500;overflow-wrap:anywhere">{{ r.v }}</span></div></sc-for>
+          </section>
+          <sc-if value="{{ tx.hasReview }}"><section style="background:var(--color-surface);border:1px solid var(--color-divider);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:6px"><span style="font-size:14px;font-weight:500">Your review</span><span style="color:var(--color-accent-400);letter-spacing:1px">{{ tx.revStars }}</span><span style="font-size:14px;color:var(--color-neutral-300)">{{ tx.revText }}</span><span style="font-size:12.5px;color:var(--color-neutral-400)">{{ tx.revStatus }}</span></section></sc-if>
+          <sc-if value="{{ tx.hasDispute }}"><section style="background:#332d22;border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:4px"><span style="font-size:14px;font-weight:500;color:#e3c287">Complaint {{ tx.dspId }} · {{ tx.dspStatus }}</span><span style="font-size:13.5px;color:var(--color-neutral-300)">{{ tx.dspText }}</span></section></sc-if>
+          <sc-if value="{{ hasErr }}"><div data-qa="form-error" role="alert" style="background:#3a2329;color:#f2aaa8;border-radius:10px;padding:10px 12px;font-size:14px;font-weight:500">{{ err }}</div></sc-if>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <sc-if value="{{ tx.canPay }}"><button data-qa="pay-booking" onClick="{{ payBooking }}" style="flex:1 1 200px;background:var(--color-accent-900);color:var(--color-accent-100);border:1px solid var(--color-accent);border-radius:12px;min-height:48px;font-weight:500;font-size:15px" style-hover="background:var(--color-accent-800)">{{ tx.payLabel }}</button></sc-if>
+            <sc-if value="{{ tx.canReview }}"><button data-qa="write-review" onClick="{{ openReview }}" style="flex:1 1 200px;background:var(--color-surface);color:var(--color-accent);border:1.5px solid var(--color-accent);border-radius:12px;min-height:48px;font-weight:500;font-size:15px" style-hover="background:var(--color-accent-900)">Write a review</button></sc-if>
+            <sc-if value="{{ tx.canCancel }}"><button data-qa="cancel-tx" onClick="{{ cancelTx }}" style="flex:1 1 160px;background:var(--color-surface);color:#f2aaa8;border:1px solid #7a3a42;border-radius:12px;min-height:48px;font-weight:500;font-size:15px" style-hover="background:#3a2329">Cancel {{ tx.kind }}</button></sc-if>
+            <sc-if value="{{ tx.canDispute }}"><button data-qa="report-problem" onClick="{{ openDispute }}" style="flex:1 1 160px;background:var(--color-surface);color:var(--color-neutral-300);border:1px solid var(--color-neutral-700);border-radius:12px;min-height:48px;font-weight:500;font-size:15px" style-hover="background:var(--color-neutral-900)">Report a problem</button></sc-if>
+            <a href="{{ tx.tel }}" style="flex:1 1 140px;display:flex;align-items:center;justify-content:center;gap:6px;background:var(--color-surface);color:var(--color-accent-200);border:1px solid var(--color-neutral-700);border-radius:12px;min-height:48px;font-weight:500;font-size:15px;text-decoration:none"><i class="ph ph-phone"></i>Call</a>
+          </div>
+        </sc-if>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isProfile }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;flex-direction:column;gap:14px;max-width:760px">
+        <h1 style="margin:0;font-size:24px;font-weight:500;letter-spacing:-0.02em">Profile</h1>
+        <sc-if value="{{ guest }}"><div style="background:var(--color-surface);border:1px solid var(--color-divider);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:10px;align-items:flex-start"><span style="font-size:15px;font-weight:500">Sign in to manage your profile, addresses and favourites</span><button data-qa="profile-signin" onClick="{{ openSignIn }}" style="background:var(--color-accent-900);color:var(--color-accent-100);border:1px solid var(--color-accent);border-radius:10px;min-height:44px;padding:0 18px;font-weight:500">Sign in</button></div></sc-if>
+        <sc-if value="{{ signedIn }}">
+          <section style="background:var(--color-surface);border:1px solid var(--color-divider);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px">
+            <span style="font-size:15px;font-weight:500">Personal information</span>
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:10px">
+              <label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:500;color:var(--color-neutral-300)">Name<input data-qa="p-name" value="{{ pf.name }}" onChange="{{ setPfName }}" style="min-height:44px;border:1px solid var(--color-neutral-700);border-radius:10px;padding:0 12px;font-size:15px;font-weight:500"></label>
+              <label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:500;color:var(--color-neutral-300)">Mobile<input data-qa="p-phone" type="tel" value="{{ pf.phone }}" onChange="{{ setPfPhone }}" style="min-height:44px;border:1px solid var(--color-neutral-700);border-radius:10px;padding:0 12px;font-size:15px;font-weight:500"></label>
+              <label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:500;color:var(--color-neutral-300)">Email<input data-qa="p-email" type="email" value="{{ pf.email }}" onChange="{{ setPfEmail }}" style="min-height:44px;border:1px solid var(--color-neutral-700);border-radius:10px;padding:0 12px;font-size:15px;font-weight:500"></label>
+            </div>
+            <sc-if value="{{ hasErr }}"><div data-qa="form-error" role="alert" style="background:#3a2329;color:#f2aaa8;border-radius:10px;padding:10px 12px;font-size:14px;font-weight:500">{{ err }}</div></sc-if>
+            <button data-qa="p-save" onClick="{{ savePf }}" style="align-self:flex-start;background:var(--color-accent-900);color:var(--color-accent-100);border:1px solid var(--color-accent);border-radius:10px;min-height:44px;padding:0 18px;font-weight:500" style-hover="background:var(--color-accent-800)">Save changes</button>
+          </section>
+          <section style="background:var(--color-surface);border:1px solid var(--color-divider);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px">
+            <span style="font-size:15px;font-weight:500">Saved addresses</span>
+            <sc-for list="{{ addrList }}" as="a"><div style="display:flex;gap:10px;align-items:center;border-top:1px solid var(--color-divider);padding-top:10px"><i class="ph ph-map-pin" style="color:var(--color-accent);font-size:18px"></i><span style="flex:1;min-width:0;display:flex;flex-direction:column"><span style="font-size:13px;font-weight:500">{{ a.label }}</span><span style="font-size:13.5px;color:var(--color-neutral-300)">{{ a.text }}</span></span><button aria-label="Remove address" onClick="{{ a.remove }}" style="width:40px;height:40px;border:none;background:none;color:#f2aaa8;font-size:18px;border-radius:8px" style-hover="background:#3a2329"><i class="ph ph-trash"></i></button></div></sc-for>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid var(--color-divider);padding-top:10px">
+              <input data-qa="addr-label" placeholder="Label (Home, Hostel)" value="{{ addr.label }}" onChange="{{ setAddrLabel }}" style="flex:1 1 120px;min-height:44px;border:1px solid var(--color-neutral-700);border-radius:10px;padding:0 12px;font-size:15px">
+              <input data-qa="addr-text" placeholder="Full address" value="{{ addr.text }}" onChange="{{ setAddrText }}" style="flex:3 1 220px;min-height:44px;border:1px solid var(--color-neutral-700);border-radius:10px;padding:0 12px;font-size:15px">
+              <button data-qa="addr-add" onClick="{{ addAddr }}" style="background:var(--color-surface);color:var(--color-accent);border:1.5px solid var(--color-accent);border-radius:10px;min-height:44px;padding:0 16px;font-weight:500">Add address</button>
+            </div>
+          </section>
+          <section style="background:var(--color-surface);border:1px solid var(--color-divider);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px">
+            <span style="font-size:15px;font-weight:500">Favourite businesses</span>
+            <sc-for list="{{ favList }}" as="f"><button data-qa="favitem-{{ f.id }}" onClick="{{ f.open }}" style="display:flex;gap:10px;align-items:center;text-align:left;background:none;border:none;border-top:1px solid var(--color-divider);padding:10px 0 0"><span style="width:36px;height:36px;border-radius:10px;background:{{ f.tone }};color:var(--color-text);display:flex;align-items:center;justify-content:center;font-weight:500;font-size:13px;flex:none">{{ f.ini }}</span><span style="flex:1;display:flex;flex-direction:column"><span style="font-size:14px;font-weight:500">{{ f.name }}</span><span style="font-size:12.5px;color:var(--color-neutral-400)">{{ f.sub }}</span></span><i class="ph ph-caret-right" style="color:var(--color-neutral-500)"></i></button></sc-for>
+            <sc-if value="{{ noFavs }}"><span style="font-size:13.5px;color:var(--color-neutral-400)">Tap Save on a business to keep it here.</span></sc-if>
+          </section>
+          <section style="background:var(--color-surface);border:1px solid var(--color-divider);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px">
+            <span style="font-size:15px;font-weight:500">Your reviews</span>
+            <sc-for list="{{ myReviews }}" as="r"><div style="display:flex;flex-direction:column;gap:2px;border-top:1px solid var(--color-divider);padding-top:10px"><div style="display:flex;justify-content:space-between;gap:10px"><span style="font-size:14px;font-weight:500">{{ r.biz }}</span><span style="font-size:12px;color:var(--color-neutral-400)">{{ r.status }}</span></div><span style="color:var(--color-accent-400);font-size:13px;letter-spacing:1px">{{ r.stars }}</span><span style="font-size:13.5px;color:var(--color-neutral-300)">{{ r.text }}</span></div></sc-for>
+            <sc-if value="{{ noMyReviews }}"><span style="font-size:13.5px;color:var(--color-neutral-400)">No reviews yet.</span></sc-if>
+          </section>
+          <section style="background:var(--color-surface);border:1px solid var(--color-divider);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:6px">
+            <span style="font-size:15px;font-weight:500">Settings</span>
+            <sc-for list="{{ prefs }}" as="p"><button data-qa="pref-{{ p.id }}" role="switch" aria-checked="{{ p.on }}" onClick="{{ p.toggle }}" style="display:flex;align-items:center;gap:12px;background:none;border:none;text-align:left;padding:8px 0;min-height:48px"><span style="flex:1;display:flex;flex-direction:column"><span style="font-size:14px;font-weight:500">{{ p.label }}</span><span style="font-size:12.5px;color:var(--color-neutral-400)">{{ p.sub }}</span></span><span style="width:44px;height:26px;border-radius:13px;background:{{ p.track }};position:relative;flex:none"><span style="position:absolute;top:3px;left:{{ p.knob }};width:20px;height:20px;border-radius:50%;background:var(--color-neutral-200);box-shadow:0 1px 2px rgba(0,0,0,0.3)"></span></span></button></sc-for>
+            <button data-qa="go-notifs" onClick="{{ goNotifs }}" style="display:flex;align-items:center;gap:10px;background:none;border:none;text-align:left;padding:8px 0;min-height:48px;font-size:14px;font-weight:500"><i class="ph ph-bell" style="font-size:18px;color:var(--color-accent)"></i><span style="flex:1">Notifications</span><span style="font-size:12.5px;color:var(--color-neutral-400)">{{ unreadLabel }}</span></button>
+            <button data-qa="sign-out" onClick="{{ signOut }}" style="display:flex;align-items:center;gap:10px;background:none;border:none;text-align:left;padding:8px 0;min-height:48px;font-size:14px;font-weight:500;color:#f2aaa8"><i class="ph ph-sign-out" style="font-size:18px"></i>Sign out</button>
+          </section>
+          <span style="font-size:12.5px;color:var(--color-neutral-400);line-height:1.5">Signed in as {{ meName }} ({{ mePhone }}). Your data is stored in this browser only.</span>
+        </sc-if>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isNotifs }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;flex-direction:column;gap:12px;max-width:760px">
+        <h1 style="margin:0;font-size:24px;font-weight:500;letter-spacing:-0.02em">Notifications</h1>
+        <sc-if value="{{ guest }}"><div style="background:var(--color-surface);border-radius:14px;padding:20px;color:var(--color-neutral-400);font-size:14px">Sign in to see updates on your bookings and orders.</div></sc-if>
+        <sc-for list="{{ notifs }}" as="n"><button onClick="{{ n.open }}" style="text-align:left;background:{{ n.bg }};border:1px solid var(--color-divider);border-radius:12px;padding:12px 14px;display:flex;gap:12px;align-items:flex-start"><i class="ph-fill ph-bell-simple" style="color:var(--color-accent);font-size:18px;margin-top:1px"></i><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;line-height:1.45">{{ n.text }}</span><span style="font-size:12px;color:var(--color-neutral-400)">{{ n.at }}</span></span></button></sc-for>
+        <sc-if value="{{ noNotifs }}"><div style="background:var(--color-surface);border:1px dashed var(--color-neutral-700);border-radius:14px;padding:24px;text-align:center;color:var(--color-neutral-400);font-size:14px">No notifications yet.</div></sc-if>
+      </div>
+    </sc-if>
+  </main>
+
+  <sc-if value="{{ narrow }}">
+    <nav style="position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--color-surface);border-top:1px solid var(--color-divider);display:grid;grid-template-columns:repeat(5,1fr);padding:4px 4px calc(4px + env(safe-area-inset-bottom))">
+      <sc-for list="{{ nav }}" as="n">
+        <button data-qa="nav-{{ n.id }}" onClick="{{ n.go }}" style="position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:none;color:{{ n.fg }};min-height:54px;font-size:11.5px;font-weight:500"><i class="{{ n.icon }}" style="font-size:22px"></i>{{ n.label }}<sc-if value="{{ n.hasBadge }}"><span style="position:absolute;top:4px;left:calc(50% + 6px);min-width:17px;height:17px;border-radius:9px;background:var(--color-accent-800);color:var(--color-accent-100);font-size:10.5px;font-weight:500;display:flex;align-items:center;justify-content:center;padding:0 4px">{{ n.badge }}</span></sc-if></button>
+      </sc-for>
+    </nav>
+  </sc-if>
+
+  <sc-if value="{{ hasSheet }}">
+    <div onClick="{{ closeSheet }}" style="position:fixed;inset:0;z-index:50;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;padding:16px">
+      <div role="dialog" aria-modal="true" onClick="{{ stop }}" style="width:min(560px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--color-surface);border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,0.35);padding:20px;display:flex;flex-direction:column;gap:14px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><span style="font-size:18px;font-weight:500;letter-spacing:-0.01em">{{ sheetTitle }}</span><button aria-label="Close" onClick="{{ closeSheet }}" style="width:40px;height:40px;border-radius:10px;border:none;background:var(--color-neutral-900);font-size:18px;flex:none"><i class="ph ph-x"></i></button></div>
+
+        <sc-if value="{{ shSignin }}">
+          <span style="font-size:14px;color:var(--color-neutral-400);line-height:1.5">Sign in to book, order and review. In this prototype no OTP is sent; your number identifies your account on this device.</span>
+          <button data-qa="demo-signin" onClick="{{ demoSignIn }}" style="display:flex;align-items:center;gap:12px;text-align:left;border:1.5px solid var(--color-accent);background:var(--color-accent-900);border-radius:12px;padding:12px;min-height:56px"><span style="width:36px;height:36px;border-radius:50%;background:var(--color-surface);color:var(--color-text);display:flex;align-items:center;justify-content:center;font-weight:500;font-size:13px">AV</span><span style="flex:1;display:flex;flex-direction:column"><span style="font-size:14.5px;font-weight:500;color:var(--color-accent-300)">Continue as Aditi Verma</span><span style="font-size:12.5px;color:var(--color-neutral-300)">Demo customer · IIM Ranchi Campus</span></span></button>
+          <span style="font-size:12.5px;color:var(--color-neutral-400);text-align:center">or use your own details</span>
+          <input data-qa="signin-name" placeholder="Your name" value="{{ si.name }}" onChange="{{ setSiName }}" style="min-height:46px;border:1px solid var(--color-neutral-700);border-radius:10px;padding:0 12px;font-size:15px">
+          <input data-qa="signin-phone" type="tel" inputMode="numeric" maxLength="16" placeholder="10-digit mobile number" value="{{ si.phone }}" onChange="{{ setSiPhone }}" style="min-height:46px;border:1px solid var(--color-neutral-700);border-radius:10px;padding:0 12px;font-size:15px">
+          <sc-if value="{{ hasErr }}"><div data-qa="form-error" role="alert" style="background:#3a2329;color:#f2aaa8;border-radius:10px;padding:10px 12px;font-size:14px;font-weight:500">{{ err }}</div></sc-if>
+          <button data-qa="signin-go" onClick="{{ doSignIn }}" style="background:var(--color-accent-900);color:var(--color-accent-100);border:1px solid var(--color-accent);border-radius:12px;min-height:48px;font-weight:500;font-size:15px">Continue</button>
+        </sc-if>
+
+        <sc-if value="{{ shPay }}">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;background:var(--color-neutral-900);border-radius:12px;padding:14px"><span style="font-size:14px;color:var(--color-neutral-400)">{{ payFor }}</span><span data-qa="pay-amount" style="font-size:24px;font-weight:500;color:var(--color-accent-200)">{{ payAmount }}</span></div>
+          <div style="display:flex;gap:8px;align-items:flex-start;background:#332d22;color:#e3c287;border-radius:10px;padding:10px 12px;font-size:13px;font-weight:500;line-height:1.45"><i class="ph-fill ph-info" style="font-size:16px;flex:none;margin-top:1px"></i>Simulated UPI payment. No real money is transferred in this prototype.</div>
+          <sc-if value="{{ payChoose }}">
+            <span style="font-size:14px;font-weight:500">Pay with</span>
+            <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+              <sc-for list="{{ upiApps }}" as="u"><button data-qa="upi-{{ u.key }}" onClick="{{ u.pick }}" style="border:1.5px solid {{ u.bd }};background:{{ u.bg }};border-radius:12px;min-height:50px;font-weight:500;font-size:14px;display:flex;align-items:center;justify-content:center;gap:8px"><i class="ph ph-qr-code" style="font-size:18px;color:var(--color-accent)"></i>{{ u.name }}</button></sc-for>
+            </div>
+            <button data-qa="upi-pay" onClick="{{ payNow }}" style="background:var(--color-accent-900);color:var(--color-accent-100);border:1px solid var(--color-accent);border-radius:12px;min-height:50px;font-weight:500;font-size:16px">Pay {{ payAmount }}</button>
+          </sc-if>
+          <sc-if value="{{ payProcessing }}"><div style="display:flex;align-items:center;justify-content:center;gap:10px;min-height:90px;font-size:15px;font-weight:500;color:var(--color-neutral-300)">{{ spinner }}Waiting for {{ payApp }} to confirm…</div></sc-if>
+          <sc-if value="{{ paySuccess }}">
+            <div data-qa="pay-success" style="display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 0;text-align:center"><i class="ph-fill ph-check-circle" style="font-size:46px;color:#9ad3ac"></i><span style="font-size:17px;font-weight:500">Payment successful</span><span style="font-size:13px;color:var(--color-neutral-400)">{{ payRef }}</span></div>
+            <button data-qa="pay-done" onClick="{{ payFinish }}" style="background:var(--color-accent-900);color:var(--color-accent-100);border:1px solid var(--color-accent);border-radius:12px;min-height:48px;font-weight:500;font-size:15px">Done</button>
+          </sc-if>
+          <sc-if value="{{ payFailed }}">
+            <div data-qa="pay-failed" role="alert" style="background:#3a2329;color:#f2aaa8;border-radius:10px;padding:12px;font-size:14px;font-weight:500;line-height:1.45">{{ payError }} No money was taken.</div>
+            <button onClick="{{ closeSheet }}" style="background:var(--color-surface);color:var(--color-accent-200);border:1px solid var(--color-neutral-700);border-radius:12px;min-height:48px;font-weight:500">Close</button>
+          </sc-if>
+        </sc-if>
+
+        <sc-if value="{{ shReview }}">
+          <span style="font-size:14px;color:var(--color-neutral-400)">{{ rvFor }}</span>
+          <div style="display:flex;gap:6px">
+            <sc-for list="{{ starBtns }}" as="b"><button data-qa="star-{{ b.n }}" aria-label="{{ b.label }}" onClick="{{ b.pick }}" style="width:48px;height:48px;border-radius:12px;border:1px solid var(--color-divider);background:var(--color-surface);font-size:26px;color:{{ b.fg }}"><i class="{{ b.icon }}"></i></button></sc-for>
+          </div>
+          <textarea data-qa="review-text" placeholder="What went well? What could be better?" value="{{ rv.text }}" onChange="{{ setRvText }}" rows="4" maxLength="500" style="width:100%;border:1px solid var(--color-neutral-700);border-radius:10px;padding:10px 12px;font-size:15px;resize:vertical"></textarea>
+          <span style="font-size:12.5px;color:var(--color-neutral-400)">Reviews with phone numbers, links or abusive words are held for moderation.</span>
+          <sc-if value="{{ hasErr }}"><div data-qa="form-error" role="alert" style="background:#3a2329;color:#f2aaa8;border-radius:10px;padding:10px 12px;font-size:14px;font-weight:500">{{ err }}</div></sc-if>
+          <button data-qa="submit-review" onClick="{{ submitReview }}" style="background:var(--color-accent-900);color:var(--color-accent-100);border:1px solid var(--color-accent);border-radius:12px;min-height:48px;font-weight:500;font-size:15px">Submit review</button>
+        </sc-if>
+
+        <sc-if value="{{ shDispute }}">
+          <span style="font-size:14px;color:var(--color-neutral-400);line-height:1.5">OneStop Local reviews every complaint and contacts both you and the business.</span>
+          <select data-qa="dispute-reason" aria-label="What went wrong" data-v="{{ dsp.reason }}" value="{{ dsp.reason }}" onChange="{{ setDspReason }}" style="min-height:46px;border:1px solid var(--color-neutral-700);border-radius:10px;padding:0 12px;font-size:15px;background:var(--color-surface)"><option value="">What went wrong?</option><sc-for list="{{ reasons }}" as="r"><option value="{{ r }}" label="{{ r }}"></option></sc-for></select>
+          <textarea data-qa="dispute-text" placeholder="Tell us what happened" value="{{ dsp.text }}" onChange="{{ setDspText }}" rows="4" style="width:100%;border:1px solid var(--color-neutral-700);border-radius:10px;padding:10px 12px;font-size:15px;resize:vertical"></textarea>
+          <sc-if value="{{ hasErr }}"><div data-qa="form-error" role="alert" style="background:#3a2329;color:#f2aaa8;border-radius:10px;padding:10px 12px;font-size:14px;font-weight:500">{{ err }}</div></sc-if>
+          <button data-qa="submit-dispute" onClick="{{ submitDispute }}" style="background:var(--color-accent-900);color:var(--color-accent-100);border:1px solid var(--color-accent);border-radius:12px;min-height:48px;font-weight:500;font-size:15px">Submit complaint</button>
+        </sc-if>
+
+        <sc-if value="{{ shPassport }}">
+          <sc-if value="{{ bz.demo }}"><div style="background:#332d22;color:#e3c287;border-radius:10px;padding:10px 12px;font-size:13px;font-weight:500;line-height:1.45">{{ tpDemoNote }}</div></sc-if>
+          <div data-qa="passport-rows" style="display:flex;flex-direction:column;gap:2px">
+            <sc-for list="{{ passport }}" as="p"><div style="display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--color-divider)"><i class="{{ p.icon }}" style="font-size:20px;color:var(--color-accent);margin-top:2px"></i><div style="flex:1;display:flex;flex-direction:column;gap:2px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><span style="font-size:14px;font-weight:500">{{ p.label }}</span><span data-qa="pp-{{ p.k }}" style="font-size:14.5px;font-weight:500;color:var(--color-accent-200)">{{ p.value }}</span></div><span style="font-size:12.5px;color:var(--color-neutral-400);line-height:1.4">{{ p.sub }}</span></div></div></sc-for>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ shCompare }}">
+          <div data-qa="compare-table" style="display:grid;grid-template-columns:{{ cmpCols }};gap:0;font-size:13.5px;overflow-x:auto">
+            <sc-for list="{{ cmpRows }}" as="r"><sc-for list="{{ r.cells }}" as="c"><div style="padding:10px 8px;border-bottom:1px solid var(--color-divider);font-weight:{{ c.w }};color:{{ c.fg }};background:{{ c.bg }}">{{ c.v }}</div></sc-for></sc-for>
+          </div>
+          <span style="font-size:12.5px;color:var(--color-neutral-400)">Figures come from each business's Trust Passport (illustrative demo data).</span>
+        </sc-if>
+
+        <sc-if value="{{ shProduct }}">
+          <div style="width:100%;aspect-ratio:16/9;border-radius:14px;background:var(--color-accent-900);color:var(--color-accent-300);display:flex;align-items:center;justify-content:center;font-size:56px;overflow:hidden"><sc-if value="{{ pd.hasImg }}"><span role="img" aria-label="{{ pd.name }}" style="width:100%;height:100%;background-image:{{ pd.imgUrl }};background-size:cover;background-position:center"></span></sc-if><sc-if value="{{ pd.noImg }}"><i class="{{ pd.icon }}"></i></sc-if></div>
+          <div style="display:flex;gap:8px;align-items:baseline"><span style="font-size:22px;font-weight:500;color:var(--color-accent-200)">{{ pd.price }}</span><sc-if value="{{ pd.showMrp }}"><span style="font-size:14px;color:var(--color-neutral-400);text-decoration:line-through">{{ pd.mrp }}</span><span style="font-size:13px;font-weight:500;color:#9ad3ac">{{ pd.off }}</span></sc-if></div>
+          <span style="font-size:13.5px;font-weight:500;color:{{ pd.stockFg }}">{{ pd.stockLabel }}</span>
+          <span style="font-size:14px;color:var(--color-neutral-300);line-height:1.5">{{ pd.desc }}</span>
+          <span style="font-size:13px;color:var(--color-neutral-400)">Sold by {{ pd.biz }} · {{ pd.group }}</span>
+          <button data-qa="pd-add" disabled="{{ pd.out }}" onClick="{{ pd.add }}" style="background:var(--color-accent-900);color:var(--color-accent-100);border:1px solid var(--color-accent);border-radius:12px;min-height:48px;font-weight:500;font-size:15px">{{ pd.addLabel }}</button>
+        </sc-if>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ hasConfirm }}">
+    <div style="position:fixed;inset:0;z-index:60;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;padding:16px">
+      <div role="alertdialog" aria-modal="true" style="width:min(420px,100%);background:var(--color-surface);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:12px;box-shadow:0 24px 60px rgba(0,0,0,0.35)">
+        <span style="font-size:17px;font-weight:500">{{ confirm.title }}</span>
+        <span style="font-size:14px;line-height:1.5;color:var(--color-neutral-300)">{{ confirm.body }}</span>
+        <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">
+          <button data-qa="confirm-no" onClick="{{ confirmNo }}" style="background:var(--color-surface);color:var(--color-neutral-300);border:1px solid var(--color-neutral-700);border-radius:10px;min-height:44px;padding:0 16px;font-weight:500">Keep</button>
+          <button data-qa="confirm-yes" onClick="{{ confirmYes }}" style="background:{{ confirmBg }};color:var(--color-text);border:none;border-radius:10px;min-height:44px;padding:0 16px;font-weight:500">{{ confirm.yes }}</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ hasToast }}">
+    <div data-qa="toast" role="status" style="position:fixed;left:50%;bottom:{{ toastBottom }};transform:translateX(-50%);z-index:70;background:{{ toastBg }};color:var(--color-text);border-radius:12px;padding:12px 16px;font-size:14px;font-weight:500;box-shadow:0 10px 30px rgba(0,0,0,0.3);max-width:calc(100vw - 32px)">{{ toastMsg }}</div>
+  </sc-if>
+</div>
+</sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const O = () => window.OneStopStore;
+const CART_KEY = 'onestop-local-cart-v3', NAV_KEY = 'onestop-local-cust-nav-v3';
+const PRICE = { '': [0, 0], u200: [0, 199], m500: [200, 500], m1000: [500, 1000], o1000: [1000, 0] };
+const REASONS = ['Charged more than the listed price', 'Service not done or item missing', 'Late or did not turn up', 'Poor quality of work or product', 'Other'];
+const UPI = ['Google Pay', 'PhonePe', 'Paytm', 'BHIM'];
+const QUICK = ['Electrician', 'Groceries', 'Phone screen', 'Tiffin', 'Haircut', 'Laptop service'];
+const SHOP_FIRST = ['salon', 'tailor', 'mobile', 'laptop'];
+const F0 = { kind: '', cat: '', maxKm: '', minRating: '', price: '', openNow: false, available: false, sort: 'relevance' };
+const rid = () => 'rq-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const stars = n => '\u2605'.repeat(n) + '\u2606'.repeat(5 - n);
+
+class Component extends DCLogic {
+  state = { ready: false, w: 1024, screen: 'home', params: {}, hist: [], q: '', f: Object.assign({}, F0), cmp: [], cart: null, sheet: null, toast: null, confirm: null, bk: {}, co: { fulfil: 'pickup', address: '', note: '', pay: 'upi' }, pf: {}, addr: { label: '', text: '' }, err: '', tab: '', actTab: 'bookings', pay: null, rv: { stars: 0, text: '' }, dsp: { reason: '', text: '' }, si: { name: '', phone: '' }, pid: null };
+
+  componentDidMount() {
+    this.onResize = () => this.setState({ w: window.innerWidth }); window.addEventListener('resize', this.onResize); this.onResize();
+    try { const c = JSON.parse(localStorage.getItem(CART_KEY) || 'null'); if (c && c.items) this.setState({ cart: c }); } catch (e) {}
+    this.onMsg = e => { const m = e.data; if (!m) return; if (m.osl === 'nav') this.go(m.screen, m.params || {}, true); if (m.osl === 'search') this.doSearch(m.q); if (m.osl === 'openBiz') this.openBiz(m.id); };
+    window.addEventListener('message', this.onMsg);
+    this.onStorage = e => { if (e.key === CART_KEY) { try { this.setState({ cart: JSON.parse(e.newValue || 'null') }); } catch (x) {} } };
+    window.addEventListener('storage', this.onStorage);
+    const boot = () => {
+      if (!window.OneStopStore) { this.bootT = setTimeout(boot, 30); return; }
+      this.unsub = O().subscribe(() => this.forceUpdate());
+      let nav = null; try { nav = JSON.parse(sessionStorage.getItem(NAV_KEY) || 'null'); } catch (e) {}
+      this.setState(Object.assign({ ready: true }, nav && nav.screen ? Object.assign({ screen: nav.screen, params: nav.params || {} }, this.enter(nav.screen, nav.params || {})) : {}));
+    };
+    boot();
+    window.__oslCustomer = this;
+  }
+  componentWillUnmount() { window.removeEventListener('resize', this.onResize); window.removeEventListener('message', this.onMsg); window.removeEventListener('storage', this.onStorage); if (this.unsub) this.unsub(); clearTimeout(this.bootT); clearTimeout(this.toastT); }
+  componentDidUpdate() {
+    const s = this.state;
+    document.querySelectorAll('select[data-v]').forEach(el => { const want = el.getAttribute('data-v'); if (el.value !== want && [...el.options].some(o => o.value === want)) el.value = want; });
+    if (this.lastScreen !== s.screen || this.lastParams !== s.params) { this.lastScreen = s.screen; this.lastParams = s.params; try { sessionStorage.setItem(NAV_KEY, JSON.stringify({ screen: s.screen, params: s.params })); } catch (e) {} }
+    if (!s.ready) return;
+    const st = O().get();
+    if (s.screen === 'tx') { const t = O().getTx(st, s.params.id); if (t && (st.progress.booked === t.id || st.progress.ordered === t.id) && t.status !== 'pending' && st.progress['saw_' + t.id] !== t.status) O().api.mark('saw_' + t.id, t.status); }
+    if (s.screen === 'notifs' && st.session.cust && st.notifications.some(n => n.to === 'c:' + st.session.cust && !n.read)) O().api.markRead('c:' + st.session.cust);
+  }
+
+  me() { const st = O().get(); return st.customers[st.session.cust] || null; }
+  toast(msg, bad) { clearTimeout(this.toastT); this.setState({ toast: { msg, bad: !!bad } }); this.toastT = setTimeout(() => this.setState({ toast: null }), 3200); }
+  saveCart(cart) { this.setState({ cart }); try { if (cart) localStorage.setItem(CART_KEY, JSON.stringify(cart)); else localStorage.removeItem(CART_KEY); } catch (e) {} }
+  enter(screen, p) {
+    const st = O() && O().get(); if (!st) return {};
+    const me = st.customers[st.session.cust], a0 = me && me.addresses[0] ? me.addresses[0].text : '';
+    if (screen === 'book') {
+      const b = st.businesses[p.bizId]; const sv = b && (b.services.find(x => x.id === p.svcId && x.on) || b.services.find(x => x.on));
+      const day = b && O().days(7).find(d => O().slotsFor(st, p.bizId, d.ts).some(x => x.left > 0));
+      return { bk: { svcId: sv ? sv.id : '', day: day ? day.ts : O().dayStart(Date.now()), when: 0, mode: b && SHOP_FIRST.indexOf(b.cat) >= 0 ? 'shop' : 'home', address: a0, problem: '', reqId: rid() } };
+    }
+    if (screen === 'profile') return { pf: me ? { name: me.name, phone: me.phone, email: me.email || '' } : {}, addr: { label: '', text: '' } };
+    if (screen === 'cart') { const c = this.state.cart, b = c && st.businesses[c.bizId]; return { co: { fulfil: b && b.delivery.on ? 'delivery' : 'pickup', address: a0, note: '', pay: 'upi', reqId: rid() } }; }
+    if (screen === 'biz') return { tab: '' };
+    return {};
+  }
+  go = (screen, params, reset) => { params = params || {}; this.setState(s => Object.assign({ hist: reset ? [] : s.hist.concat([{ screen: s.screen, params: s.params }]).slice(-25), screen, params, err: '', sheet: null, confirm: null }, this.enter(screen, params))); try { window.scrollTo(0, 0); } catch (e) {} };
+  back = () => { this.setState(s => { const h = s.hist.slice(); let prev = h.pop(); if (s.screen === 'tx') while (prev && (prev.screen === 'cart' || prev.screen === 'book')) prev = h.pop(); prev = prev || { screen: 'home', params: {} }; return Object.assign({ hist: h, screen: prev.screen, params: prev.params, err: '', sheet: null }, this.enter(prev.screen, prev.params)); }); };
+  needAuth(fn) { if (this.me()) return fn(); this.after = fn; this.setState({ sheet: 'signin', si: { name: '', phone: '' }, err: '' }); }
+  afterAuth() { const me = this.me(); this.setState(Object.assign({ sheet: null, err: '' }, this.state.screen === 'book' ? { bk: Object.assign({}, this.state.bk, { address: this.state.bk.address || (me.addresses[0] ? me.addresses[0].text : '') }) } : this.state.screen === 'cart' ? { co: Object.assign({}, this.state.co, { address: this.state.co.address || (me.addresses[0] ? me.addresses[0].text : '') }) } : this.state.screen === 'profile' ? this.enter('profile', {}) : {}));
+    this.toast('Signed in as ' + me.name); const f = this.after; this.after = null; if (f) setTimeout(f, 0); }
+  doSearch = q => { const query = typeof q === 'string' ? q : this.state.q; this.setState({ q: query }); if (query.trim()) O().api.mark('searched', query.trim()); if (this.state.screen !== 'search') this.go('search', {}); };
+  pickCat(id) { this.setState({ f: Object.assign({}, F0, { cat: id }), q: '' }); this.go('search', {}); }
+  openBiz(id) { O().api.viewed(id); this.go('biz', { id }); }
+  setF(k, v) { this.setState(s => ({ f: Object.assign({}, s.f, { [k]: v }) })); }
+  addToCart(b, p) {
+    const c = this.state.cart;
+    if (c && c.bizId !== b.id && c.items.length) return this.setState({ confirm: { title: 'Start a new cart?', body: 'Your cart has items from ' + ((O().get().businesses[c.bizId] || {}).name || 'another shop') + '. A cart can hold items from one shop at a time.', yes: 'Clear cart and add', fn: () => { this.saveCart({ bizId: b.id, items: [{ pid: p.id, qty: 1 }] }); this.toast(p.name + ' added'); } } });
+    const items = c && c.bizId === b.id ? c.items.map(i => Object.assign({}, i)) : [], ex = items.find(i => i.pid === p.id);
+    if (ex) { if (ex.qty >= p.stock) return this.toast('Only ' + p.stock + ' in stock', true); ex.qty++; } else items.push({ pid: p.id, qty: 1 });
+    this.saveCart({ bizId: b.id, items }); if (!ex) this.toast(p.name + ' added to cart');
+  }
+  setQty(pid, delta) {
+    const c = this.state.cart; if (!c) return; const b = O().get().businesses[c.bizId], p = b && b.products.find(x => x.id === pid);
+    let items = c.items.map(i => Object.assign({}, i)); const it = items.find(i => i.pid === pid); if (!it) return;
+    if (delta > 0 && p && it.qty >= p.stock) return this.toast('Only ' + p.stock + ' in stock', true);
+    it.qty += delta; items = items.filter(i => i.qty > 0); this.saveCart(items.length ? { bizId: c.bizId, items } : null);
+  }
+  openPay(cfg) { this.setState({ sheet: 'pay', err: '', pay: Object.assign({ app: 'Google Pay', stage: 'choose' }, cfg) }); }
+  payNow = () => {
+    const p = this.state.pay; if (!p || p.stage !== 'choose') return;
+    this.setState({ pay: Object.assign({}, p, { stage: 'processing' }) });
+    setTimeout(() => { const r = p.run(p.app); if (!r.ok) return this.setState({ pay: Object.assign({}, this.state.pay, { stage: 'failed', error: r.error }) }); this.payResult = r; this.setState({ pay: Object.assign({}, this.state.pay, { stage: 'success', ref: 'Reference ' + (r.paymentId || r.id) + ' · simulated' }) }); }, 900);
+  };
+  payFinish = () => { const p = this.state.pay, r = this.payResult; this.payResult = null; this.setState({ sheet: null, pay: null }); if (p && r && p.done) p.done(r); };
+  cartCalc(st) {
+    const c = this.state.cart, b = c && st.businesses[c.bizId]; if (!b) return null;
+    const lines = c.items.map(i => { const p = b.products.find(x => x.id === i.pid); return p ? { p, qty: i.qty } : null; }).filter(Boolean);
+    const sub = lines.reduce((a, l) => a + l.p.price * l.qty, 0), del = this.state.co.fulfil === 'delivery' && b.delivery.on;
+    const fee = del && !(b.delivery.freeOver && sub >= b.delivery.freeOver) ? b.delivery.fee : 0;
+    return { b, lines, sub, fee, total: sub + fee };
+  }
+  placeOrder = () => this.needAuth(() => {
+    const st = O().get(), k = this.cartCalc(st), co = this.state.co; if (!k || !k.lines.length) return;
+    if (co.fulfil === 'delivery' && String(co.address || '').trim().length < 8) return this.setState({ err: 'Add a delivery address.' });
+    const bad = k.lines.find(l => !l.p.on || l.p.stock < l.qty); if (bad) return this.setState({ err: bad.p.stock ? 'Only ' + bad.p.stock + ' left of ' + bad.p.name + '. Reduce the quantity.' : bad.p.name + ' is out of stock. Remove it to continue.' });
+    const base = { reqId: co.reqId, bizId: k.b.id, items: this.state.cart.items, fulfil: co.fulfil, address: co.address, note: co.note };
+    if (co.pay === 'upi') return this.openPay({ amount: k.total, title: 'Pay ' + k.b.name, forLabel: 'Order at ' + k.b.name, run: app => O().api.placeOrder(Object.assign({}, base, { payMethod: 'upi', upiApp: app })), done: r => this.orderPlaced(r) });
+    const r = O().api.placeOrder(Object.assign({}, base, { payMethod: 'cod' })); if (!r.ok) return this.setState({ err: r.error }); this.orderPlaced(r);
+  });
+  orderPlaced(r) { this.saveCart(null); this.go('tx', { id: r.id }); this.toast('Order ' + r.id + ' placed'); }
+  confirmBooking = () => this.needAuth(() => {
+    const bk = this.state.bk; if (!bk.svcId) return this.setState({ err: 'Choose a service.' }); if (!bk.when) return this.setState({ err: 'Pick a time slot.' });
+    const r = O().api.createBooking({ reqId: bk.reqId, bizId: this.state.params.bizId, svcId: bk.svcId, when: bk.when, mode: bk.mode, address: bk.address, problem: bk.problem });
+    if (!r.ok) return this.setState({ err: r.error });
+    this.go('tx', { id: r.id }); if (!r.duplicate) this.toast('Booking ' + r.id + ' sent to the provider');
+  });
+
+  renderVals() {
+    const s = this.state; if (!s.ready || !O()) return { ready: false, notReady: true };
+    const S = O(), st = S.get(), A = S.api, INR = S.INR, me = st.customers[st.session.cust] || null, loc = st.session.loc, wide = s.w >= 860, scr = s.screen;
+    const cartN = s.cart ? s.cart.items.reduce((a, i) => a + i.qty, 0) : 0;
+    const myTx = me ? S.txAll(st).filter(t => t.custId === me.id).sort((a, b) => b.hist.pending - a.hist.pending) : [];
+    const activeN = myTx.filter(t => ['completed', 'rejected', 'cancelled'].indexOf(t.status) < 0).length;
+    const unread = me ? st.notifications.filter(n => n.to === 'c:' + me.id && !n.read).length : 0;
+    const nav = [['home', 'Home', 'house'], ['search', 'Explore', 'magnifying-glass'], ['activity', 'Activity', 'receipt'], ['cart', 'Cart', 'shopping-cart'], ['profile', 'Profile', 'user-circle']].map(([id, label, icon]) => {
+      const active = scr === id || (id === 'search' && (scr === 'biz' || scr === 'book')) || (id === 'activity' && scr === 'tx'), badge = id === 'cart' ? cartN : id === 'activity' ? activeN : 0;
+      return { id, label, text: s.w >= (scr === 'home' ? 1040 : 1360) ? label : '', icon: 'ph' + (active ? '-fill' : '') + ' ph-' + icon, fg: active ? (wide ? 'var(--color-text)' : 'var(--color-accent)') : (wide ? 'var(--color-neutral-300)' : 'var(--color-neutral-400)'), bg: wide && active ? 'var(--color-accent-900)' : 'transparent', badge, hasBadge: badge > 0, go: () => this.go(id, {}, true) };
+    });
+    const card = r => ({ id: r.id, name: r.biz.name, ini: r.biz.ini, tone: r.biz.tone, logo: r.biz.logo || '', logoUrl: r.biz.logo ? 'url(' + r.biz.logo + ')' : 'none', hasLogo: !!r.biz.logo, noLogo: !r.biz.logo, verified: r.biz.verified, catName: r.cat.name, locName: S.locName(st, r.biz.loc), km: r.km + ' km away', rating: r.stats.reviews ? r.stats.rating.toFixed(1) : 'New', reviews: r.stats.reviews ? '(' + r.stats.reviews + ')' : '', openLabel: r.open ? 'Open now' : 'Closed now', openFg: r.open ? '#9ad3ac' : 'var(--color-neutral-400)', featured: r.featured, near: r.near, open: () => this.openBiz(r.id) });
+    const v = {
+      ready: true, notReady: false, wide, narrow: !wide, loc, locs: st.localities, nav, hasUnread: unread > 0, q: s.q, hasQ: !!s.q, f: s.f, err: s.err, hasErr: !!s.err, guest: !me, signedIn: !!me,
+      wideSearch: s.w >= 1120 && scr !== 'home', brandText: s.w >= 420, showPageSearch: s.w < 1120, mainPadB: wide ? '48px' : '96px', cmpBottom: wide ? '16px' : '76px', toastBottom: wide ? '28px' : '84px',
+      isHome: scr === 'home', isSearch: scr === 'search', isBiz: scr === 'biz', isBook: scr === 'book', isCart: scr === 'cart', isActivity: scr === 'activity', isTx: scr === 'tx', isProfile: scr === 'profile', isNotifs: scr === 'notifs',
+      goHome: () => this.go('home', {}, true), goNotifs: () => this.go('notifs', {}), goCart: () => this.go('cart', {}), back: this.back, canBack: scr !== 'home', showBrand: scr === 'home' || s.w >= 560, browseShops: () => { this.setState({ f: Object.assign({}, F0, { kind: 'product' }), q: '' }); this.go('search', {}, true); },
+      setLoc: e => A.setLocality(e.target.value), setQ: e => this.setState({ q: e.target.value }), qKey: e => { if (e.key === 'Enter') this.doSearch(); }, doSearch: () => this.doSearch(), clearQ: () => this.setState({ q: '' }),
+      openSignIn: () => this.needAuth(() => {}), meName: me ? me.name : '', mePhone: me ? me.phone : '', unreadLabel: unread ? unread + ' unread' : 'All read',
+      hasToast: !!s.toast, toastMsg: s.toast ? s.toast.msg : '', toastBg: s.toast && s.toast.bad ? '#7d3a3d' : 'var(--color-surface)',
+      hasConfirm: !!s.confirm, confirm: s.confirm || {}, confirmBg: s.confirm && s.confirm.danger ? '#7d3a3d' : 'var(--color-accent-900)', confirmNo: () => this.setState({ confirm: null }), confirmYes: () => { const f = s.confirm && s.confirm.fn; this.setState({ confirm: null }); if (f) f(); },
+      spinner: React.createElement('i', { className: 'ph ph-circle-notch', style: { fontSize: 22, color: 'var(--color-accent)', display: 'inline-block', animation: 'osl-spin .9s linear infinite' } }),
+    };
+
+    if (scr === 'home') {
+      const all = S.search(st, { loc });
+      v.greeting = (me ? 'Hi ' + me.name.split(' ')[0] + ' · ' : '') + 'Showing ' + S.locName(st, loc) + ' first';
+      v.quick = QUICK.map(k => ({ label: k, go: () => this.doSearch(k) }));
+      const live = c => Object.values(st.businesses).filter(b => b.status === 'live' && b.cat === c).length;
+      v.svcCats = st.categories.filter(c => c.kind === 'service').map(c => ({ id: c.id, name: c.name, icon: 'ph ph-' + c.icon, n: live(c.id), go: () => this.pickCat(c.id) }));
+      v.prdCats = st.categories.filter(c => c.kind === 'product').map(c => ({ id: c.id, name: c.name, icon: 'ph ph-' + c.icon, n: live(c.id), go: () => this.pickCat(c.id) }));
+      v.offers = st.offers.filter(o => st.businesses[o.bizId] && st.businesses[o.bizId].status === 'live').map(o => ({ title: o.title, text: o.text, biz: st.businesses[o.bizId].name, go: () => this.openBiz(o.bizId) }));
+      const rows = [];
+      const feat = all.filter(r => r.featured); if (feat.length) rows.push({ title: 'Featured businesses', sub: 'Paid placements from Premium and promoted listings', items: feat.map(card), all: () => { this.setState({ f: Object.assign({}, F0), q: '' }); this.go('search', {}); } });
+      rows.push({ title: 'Nearby businesses', sub: 'Closest to ' + S.locName(st, loc), items: all.slice().sort((a, b) => a.km - b.km).slice(0, 10).map(card), all: () => { this.setState({ f: Object.assign({}, F0, { sort: 'distance' }), q: '' }); this.go('search', {}); } });
+      rows.push({ title: 'Recommended shops', sub: 'Top-rated shops near you', items: all.filter(r => S.canSell(r.biz)).sort((a, b) => (b.stats.rating - a.stats.rating) || (a.km - b.km)).slice(0, 10).map(card), all: () => { this.setState({ f: Object.assign({}, F0, { kind: 'product', sort: 'rating' }), q: '' }); this.go('search', {}); } });
+      if (me && me.recent.length) { const rec = me.recent.map(id => all.find(r => r.id === id)).filter(Boolean); if (rec.length) rows.push({ title: 'Recently viewed', sub: 'Pick up where you left off', items: rec.map(card), all: () => this.go('profile', {}, true) }); }
+      v.rows = rows;
+      const cnt = {}, offer = {}; st.bookings.forEach(t => { if (t.status === 'completed') cnt[t.svcName] = (cnt[t.svcName] || 0) + 1; });
+      Object.values(st.businesses).forEach(b => { if (b.status === 'live') b.services.forEach(x => { if (x.on) { const o = offer[x.name] = offer[x.name] || { n: 0, lo: Infinity, cat: b.cat }; o.n++; o.lo = Math.min(o.lo, x.price); } }); });
+      v.popular = Object.keys(cnt).filter(k => offer[k]).sort((a, b) => cnt[b] - cnt[a]).slice(0, 6).map(k => ({ name: k, icon: 'ph ph-' + S.cat(st, offer[k].cat).icon, sub: 'From ' + INR(offer[k].lo) + ' · ' + offer[k].n + ' provider' + (offer[k].n > 1 ? 's' : '') + ' · ' + cnt[k] + ' completed', go: () => this.doSearch(k) }));
+    }
+
+    if (scr === 'search') {
+      const f = s.f, pr = PRICE[f.price] || [0, 0];
+      const res = S.search(st, { q: s.q, loc, kind: f.kind, cat: f.cat, maxKm: Number(f.maxKm) || 0, minRating: Number(f.minRating) || 0, priceMin: pr[0], priceMax: pr[1], openNow: f.openNow, available: f.available, sort: f.sort });
+      v.kinds = [['', 'All'], ['service', 'Services'], ['product', 'Products']].map(([id, label]) => ({ id: id || 'all', label, bg: f.kind === id ? 'var(--color-accent-900)' : 'transparent', fg: f.kind === id ? 'var(--color-text)' : 'var(--color-neutral-300)', go: () => this.setF('kind', id) }));
+      v.allCats = st.categories.filter(c => !f.kind || c.kind === f.kind);
+      v.setCat = e => this.setF('cat', e.target.value); v.setDist = e => this.setF('maxKm', e.target.value); v.setRating = e => this.setF('minRating', e.target.value); v.setPrice = e => this.setF('price', e.target.value); v.setSort = e => this.setF('sort', e.target.value);
+      v.toggleOpen = () => this.setF('openNow', !f.openNow); v.toggleAvail = () => this.setF('available', !f.available);
+      v.openBg = f.openNow ? 'var(--color-accent-900)' : 'var(--color-surface)'; v.openFg = f.openNow ? 'var(--color-accent-300)' : 'var(--color-neutral-300)'; v.openBd = f.openNow ? 'var(--color-accent)' : 'var(--color-neutral-700)';
+      v.availBg = f.available ? 'var(--color-accent-900)' : 'var(--color-surface)'; v.availFg = f.available ? 'var(--color-accent-300)' : 'var(--color-neutral-300)'; v.availBd = f.available ? 'var(--color-accent)' : 'var(--color-neutral-700)';
+      v.hasFilters = Object.keys(F0).some(k => f[k] !== F0[k]); v.clearFilters = () => this.setState({ f: Object.assign({}, F0) });
+      v.results = res.map(r => { const c = card(r), inCmp = s.cmp.indexOf(r.id) >= 0, st2 = r.stats;
+        return Object.assign(c, { border: inCmp ? 'var(--color-accent)' : 'var(--color-divider)', hits: r.hits.map(i => ({ name: i.name, price: INR(i.price) })), hasHits: r.hits.length > 0, priceRange: st2.lo ? INR(st2.lo) + ' \u2013 ' + INR(st2.hi) : 'No listings', inCmp, cmpFg: inCmp ? 'var(--color-accent-300)' : 'var(--color-neutral-300)', cmpIcon: inCmp ? 'ph-fill ph-check-square' : 'ph ph-square',
+          toggleCmp: () => this.setState(x => ({ cmp: x.cmp.indexOf(r.id) >= 0 ? x.cmp.filter(y => y !== r.id) : x.cmp.length >= 3 ? x.cmp : x.cmp.concat([r.id]) })) }); });
+      v.resultLabel = res.length + (res.length === 1 ? ' business' : ' businesses') + (s.q ? ' for \u201C' + s.q + '\u201D' : '') + ' · ' + S.locName(st, loc) + ' first';
+      v.noResults = res.length === 0;
+      v.hasCmp = s.cmp.length > 0; v.cmpLabel = s.cmp.length + ' selected' + (s.cmp.length < 2 ? ' · pick one more' : ''); v.cmpDisabled = s.cmp.length < 2;
+      v.clearCmp = () => this.setState({ cmp: [] }); v.openCompare = () => this.setState({ sheet: 'compare' });
+    }
+
+    if (scr === 'biz' || s.sheet === 'passport' || s.sheet === 'product') {
+      const b = st.businesses[s.params.id];
+      v.bizMissing = !b; v.bizFound = !!b;
+      if (b) {
+        const K = S.bizStats(st, b.id), km = S.distance(st, b, loc), open = S.isOpen(b), live = b.status === 'live' && b.accepting, fav = me && me.favs.indexOf(b.id) >= 0;
+        v.bz = { name: b.name, ini: b.ini, tone: b.tone, logo: b.logo || '', logoUrl: b.logo ? 'url(' + b.logo + ')' : 'none', hasLogo: !!b.logo, noLogo: !b.logo, catName: S.cat(st, b.cat).name, locName: S.locName(st, b.loc), km: km + ' km away', rating: K.reviews ? K.rating.toFixed(1) : 'New', reviews: K.reviews ? '(' + K.reviews + ' reviews)' : '', reviewsLong: K.reviews + ' verified review' + (K.reviews === 1 ? '' : 's'),
+          openLabel: open ? 'Open now' : 'Closed now', openFg: open ? '#9ad3ac' : 'var(--color-neutral-400)', hours: S.hoursLabel(b), verFg: b.verified ? 'var(--color-accent-300)' : '#e3c287', verBg: b.verified ? 'var(--color-accent-900)' : '#332d22', verIcon: b.verified ? 'ph-fill ph-seal-check' : 'ph ph-hourglass', verLabel: b.verified ? 'Verified business' : 'Verification pending',
+          featured: S.featured(b), pro: b.plan !== 'free', planLabel: b.plan === 'premium' ? 'Premium' : 'Pro', tel: 'tel:+91' + b.phone, isFav: !!fav, favFg: fav ? '#f2aaa8' : 'var(--color-accent-200)', favIcon: fav ? 'ph-fill ph-heart' : 'ph ph-heart', favLabel: fav ? 'Saved' : 'Save',
+          blocked: !live, blockedText: b.status === 'suspended' ? 'This business is temporarily unavailable on OneStop Local. New bookings and orders are paused.' : b.status !== 'live' ? 'This business is not yet approved on OneStop Local.' : 'This business has paused new requests for now.',
+          demo: K.demoShare > 0, desc: b.desc };
+        v.toggleFav = () => this.needAuth(() => { const r = A.toggleFav(b.id); if (r.ok) this.toast(r.fav ? 'Saved to favourites' : 'Removed from favourites'); });
+        v.tpTop = [{ k: 'completed', label: 'Completed transactions', value: K.completed }, { k: 'rating', label: 'Verified rating', value: K.reviews ? K.rating.toFixed(1) + ' \u2605' : '\u2013' }, { k: 'repeat', label: 'Repeat customers', value: K.repeatPct + '%' }, { k: 'ontime', label: 'On time', value: K.onTimePct + '%' }];
+        v.openPassport = () => { this.setState({ sheet: 'passport' }); A.mark('trust', b.id); };
+        v.tpDemoNote = 'Illustrative demo data. ' + K.demoShare + '% of these completed transactions are seeded sample records; the rest come from actions in this demo.';
+        v.passport = [
+          { k: 'verified', icon: 'ph ph-seal-check', label: 'Business verification', value: b.verified ? 'Verified' : 'Not yet verified', sub: b.verified ? 'Identity, address and shop photos checked by OneStop Local on ' + S.fmtDate(b.verifiedAt) + '.' : 'Listed after approval. Document checks are still pending.' },
+          { k: 'completed', icon: 'ph ph-check-circle', label: 'Completed platform transactions', value: String(K.completed), sub: 'Bookings and orders completed through OneStop Local.' },
+          { k: 'rating', icon: 'ph ph-star', label: 'Average verified rating', value: K.reviews ? K.rating.toFixed(1) + ' / 5' : 'No reviews yet', sub: K.reviews + ' reviews, each linked to a completed transaction.' },
+          { k: 'reviews', icon: 'ph ph-chat-centered-text', label: 'Verified customer reviews', value: String(K.reviews), sub: 'Removed or held reviews are not counted.' },
+          { k: 'repeat', icon: 'ph ph-arrows-clockwise', label: 'Repeat customers', value: K.repeatPct + '%', sub: 'Share of ' + K.customers + ' customers with more than one completed transaction.' },
+          { k: 'ontime', icon: 'ph ph-clock', label: 'On-time completion', value: K.onTimePct + '%', sub: 'Completed transactions finished by the promised time.' },
+          { k: 'price', icon: 'ph ph-currency-inr', label: 'Typical price range', value: K.lo ? INR(K.lo) + ' \u2013 ' + INR(K.hi) : '\u2013', sub: 'Across the active listings on this storefront.' },
+          { k: 'complaints', icon: 'ph ph-warning-circle', label: 'Complaint history', value: K.complaints ? K.complaints + ' complaint' + (K.complaints > 1 ? 's' : '') : 'None', sub: K.complaints ? K.openComplaints + ' open, ' + K.resolvedComplaints + ' resolved by OneStop Local.' : 'No complaints raised on OneStop Local.' },
+        ];
+        const tabs = []; if (b.services.length) tabs.push(['services', 'Services']); if (b.products.length) tabs.push(['products', 'Products']); tabs.push(['reviews', 'Reviews'], ['about', 'About']);
+        const tab = s.tab || (b.type === 'service' || !b.products.length ? (b.services.length ? 'services' : 'reviews') : 'products');
+        v.bizTabs = tabs.map(([id, label]) => ({ id, label, bd: tab === id ? 'var(--color-accent)' : 'transparent', fg: tab === id ? 'var(--color-accent-300)' : 'var(--color-neutral-400)', go: () => this.setState({ tab: id }) }));
+        v.tabServices = tab === 'services'; v.tabProducts = tab === 'products'; v.tabReviews = tab === 'reviews'; v.tabAbout = tab === 'about';
+        v.services = b.services.filter(x => x.on).map(x => ({ id: x.id, name: x.name, price: INR(x.price), meta: 'Takes about ' + S.fmtDur(x.dur), desc: x.desc, hasDesc: !!x.desc, disabled: !live, book: () => this.go('book', { bizId: b.id, svcId: x.id }) }));
+        v.noServices = !v.services.length;
+        const cartQty = pid => s.cart && s.cart.bizId === b.id ? ((s.cart.items.find(i => i.pid === pid) || {}).qty || 0) : 0, icon = 'ph ph-' + S.cat(st, b.cat).icon;
+        const prod = p => { const q = cartQty(p.id), out = p.stock <= 0 || !p.on; return { id: p.id, name: p.name, price: INR(p.price), mrp: INR(p.mrp), showMrp: p.mrp > p.price, stockLabel: !p.on ? 'Unavailable' : p.stock <= 0 ? 'Out of stock' : p.stock <= 5 ? 'Only ' + p.stock + ' left' : 'In stock', stockFg: out ? '#f2aaa8' : p.stock <= 5 ? '#e3c287' : '#9ad3ac',
+          hasImg: !!p.img, noImg: !p.img, img: p.img || '', imgUrl: p.img ? 'url(' + p.img + ')' : 'none', icon, qty: q, showQty: q > 0, showAdd: q === 0, addDisabled: out || !live, add: () => this.addToCart(b, p), inc: () => this.setQty(p.id, 1), dec: () => this.setQty(p.id, -1), view: () => this.setState({ sheet: 'product', pid: p.id }) }; };
+        const gnames = []; b.products.forEach(p => { if (gnames.indexOf(p.group) < 0) gnames.push(p.group); });
+        v.groups = gnames.map(g => ({ name: g, items: b.products.filter(p => p.group === g).map(prod) }));
+        const revs = st.reviews.filter(r => r.bizId === b.id && r.status === 'published');
+        v.reviews = revs.slice(0, 30).map(r => ({ name: r.name, at: S.fmtDate(r.at), stars: stars(r.stars), verified: String(r.refId).indexOf('BK') === 0 ? 'Verified booking' : 'Verified purchase', text: r.text, hasText: !!r.text, reply: r.reply, hasReply: !!r.reply }));
+        v.noReviews = !revs.length;
+        v.dist = [5, 4, 3, 2, 1].map(n => { const c = revs.filter(r => r.stars === n).length; return { n, count: c, pct: (revs.length ? Math.round(c / revs.length * 100) : 0) + '%' }; });
+        v.about = [{ icon: 'ph ph-map-pin', label: 'Address', value: b.address + ', ' + S.locName(st, b.loc) }, { icon: 'ph ph-phone', label: 'Phone', value: '+91 ' + b.phone }, { icon: 'ph ph-envelope', label: 'Email', value: b.email }, { icon: 'ph ph-clock', label: 'Hours', value: S.hoursLabel(b) },
+          { icon: 'ph ph-user', label: 'Owner', value: b.owner }, { icon: 'ph ph-calendar', label: 'In business since', value: String(b.since) }, { icon: 'ph ph-truck', label: 'Delivery', value: b.delivery.on ? 'Delivers · ' + INR(b.delivery.fee) + ' fee' + (b.delivery.freeOver ? ', free over ' + INR(b.delivery.freeOver) : '') : S.canSell(b) ? 'Pickup only' : 'Not applicable' }];
+        const inCart = s.cart && s.cart.bizId === b.id ? s.cart.items.reduce((a, i) => a + i.qty, 0) : 0;
+        v.bizCart = inCart > 0 && scr === 'biz'; v.bizCartLabel = inCart + ' item' + (inCart > 1 ? 's' : '');
+        if (s.sheet === 'product') { const p = b.products.find(x => x.id === s.pid); if (p) { const pp = prod(p); v.pd = Object.assign(pp, { desc: p.desc || 'No description from the shop.', biz: b.name, group: p.group, out: pp.addDisabled, off: Math.round((1 - p.price / p.mrp) * 100) + '% off', addLabel: pp.addDisabled ? (live ? 'Out of stock' : 'Unavailable') : pp.qty ? 'Add one more (' + pp.qty + ' in cart)' : 'Add to cart', add: () => { this.addToCart(b, p); } }); } }
+      }
+    }
+
+    if (scr === 'book') {
+      const b = st.businesses[s.params.bizId], bk = s.bk;
+      if (b) {
+        const sv = b.services.find(x => x.id === bk.svcId);
+        v.bkBiz = b.name + ' · ' + S.locName(st, b.loc); v.bk = bk;
+        v.bkSvcs = b.services.filter(x => x.on).map(x => { const on = x.id === bk.svcId; return { id: x.id, name: x.name, price: INR(x.price), dur: 'About ' + S.fmtDur(x.dur), bd: on ? 'var(--color-accent)' : 'var(--color-divider)', bg: on ? 'var(--color-accent-900)' : 'var(--color-surface)', icon: on ? 'ph-fill ph-radio-button' : 'ph ph-circle', pick: () => this.setState({ bk: Object.assign({}, bk, { svcId: x.id }), err: '' }) }; });
+        v.bkDays = S.days(7).map((d, i) => { const on = d.ts === bk.day; return { i, label: d.label, sub: d.sub, bd: on ? 'var(--color-accent)' : 'var(--color-divider)', bg: on ? 'var(--color-accent-900)' : 'var(--color-surface)', fg: on ? 'var(--color-text)' : 'var(--color-text)', pick: () => this.setState({ bk: Object.assign({}, bk, { day: d.ts, when: 0 }), err: '' }) }; });
+        const slots = S.slotsFor(st, b.id, bk.day);
+        v.bkSlots = slots.map((t, i) => { const on = t.ts === bk.when, full = t.left <= 0; return { i, time: t.time, left: full ? 'Full' : t.left + ' left', full, bd: on ? 'var(--color-accent)' : 'var(--color-divider)', bg: on ? 'var(--color-accent-900)' : full ? 'var(--color-neutral-900)' : 'var(--color-surface)', fg: on ? 'var(--color-text)' : full ? 'var(--color-neutral-500)' : 'var(--color-text)', pick: () => this.setState({ bk: Object.assign({}, bk, { when: t.ts }), err: '' }) }; });
+        v.noSlots = !slots.length || slots.every(t => t.left <= 0); v.noSlotsText = !slots.length ? 'No slots on this day (closed, or past today\u2019s hours). Pick another day.' : 'All slots are taken on this day. Pick another day.';
+        v.bkModes = [['home', 'Home visit'], ['shop', 'At the shop']].map(([id, label]) => ({ id, label, bg: bk.mode === id ? 'var(--color-surface)' : 'transparent', fg: bk.mode === id ? 'var(--color-accent-300)' : 'var(--color-neutral-400)', pick: () => this.setState({ bk: Object.assign({}, bk, { mode: id }) }) }));
+        v.bkHome = bk.mode === 'home'; v.bkShop = bk.mode === 'shop'; v.bkShopAddr = b.address + ', ' + S.locName(st, b.loc);
+        v.savedAddr = me ? me.addresses.map(a => ({ label: a.label, pick: () => this.setState({ bk: Object.assign({}, bk, { address: a.text }) }) })) : []; v.hasSavedAddr = v.savedAddr.length > 0;
+        v.setBkAddr = e => this.setState({ bk: Object.assign({}, this.state.bk, { address: e.target.value }) }); v.setBkProblem = e => this.setState({ bk: Object.assign({}, this.state.bk, { problem: e.target.value }), err: '' });
+        v.bkSumName = sv ? sv.name : 'Choose a service'; v.bkSumPrice = sv ? INR(sv.price) : ''; v.bkSumWhen = bk.when ? S.fmtWhen(bk.when) + ' · ' + (bk.mode === 'home' ? 'Home visit' : 'At the shop') : 'No time picked yet';
+        v.confirmBooking = this.confirmBooking;
+      } else { v.bk = bk; v.bkBiz = 'Business not found'; }
+    }
+
+    if (scr === 'cart') {
+      const k = this.cartCalc(st), co = s.co;
+      v.cartEmpty = !k || !k.lines.length; v.cartFull = !v.cartEmpty; v.co = co;
+      if (k && k.lines.length) {
+        v.cartBizName = k.b.name; v.cartBizOpen = () => this.openBiz(k.b.id);
+        v.lines = k.lines.map(l => ({ name: l.p.name, unit: INR(l.p.price) + ' each', qty: l.qty, total: INR(l.p.price * l.qty), warn: !l.p.on || l.p.stock < l.qty, warnText: !l.p.on || l.p.stock <= 0 ? 'Out of stock' : 'Only ' + l.p.stock + ' left', inc: () => this.setQty(l.p.id, 1), dec: () => this.setQty(l.p.id, -1) }));
+        const d = k.b.delivery;
+        v.fulfils = [{ id: 'pickup', label: 'Pickup', sub: 'Collect from ' + S.locName(st, k.b.loc) }, { id: 'delivery', label: 'Delivery', sub: d.on ? (d.freeOver && k.sub >= d.freeOver ? 'Free delivery' : INR(d.fee) + ' delivery fee') : 'Not offered by this shop' }].map(m => ({ id: m.id, label: m.label, sub: m.sub, disabled: m.id === 'delivery' && !d.on, bd: co.fulfil === m.id ? 'var(--color-accent)' : 'var(--color-divider)', bg: co.fulfil === m.id ? 'var(--color-accent-900)' : 'var(--color-surface)', pick: () => this.setState({ co: Object.assign({}, co, { fulfil: m.id }) }) }));
+        v.coDelivery = co.fulfil === 'delivery';
+        v.payOpts = [{ id: 'upi', label: 'UPI', sub: 'Pay now (simulated)', icon: 'ph ph-qr-code' }, { id: 'cod', label: co.fulfil === 'delivery' ? 'Cash on delivery' : 'Pay at pickup', sub: 'Cash or UPI at the shop', icon: 'ph ph-money' }].map(m => ({ id: m.id, label: m.label, sub: m.sub, icon: m.icon, bd: co.pay === m.id ? 'var(--color-accent)' : 'var(--color-divider)', bg: co.pay === m.id ? 'var(--color-accent-900)' : 'var(--color-surface)', pick: () => this.setState({ co: Object.assign({}, co, { pay: m.id }) }) }));
+        v.cartSub = INR(k.sub); v.cartFee = k.fee ? INR(k.fee) : v.coDelivery ? 'Free' : '\u2013'; v.cartTotal = INR(k.total);
+        v.placeLabel = co.pay === 'upi' ? 'Pay ' + INR(k.total) + ' and place order' : 'Place order · ' + INR(k.total);
+        v.savedAddrCo = me ? me.addresses.map(a => ({ label: a.label, pick: () => this.setState({ co: Object.assign({}, this.state.co, { address: a.text }) }) })) : []; v.hasSavedAddr = v.savedAddrCo.length > 0;
+        v.setCoAddr = e => this.setState({ co: Object.assign({}, this.state.co, { address: e.target.value }), err: '' }); v.setCoNote = e => this.setState({ co: Object.assign({}, this.state.co, { note: e.target.value }) });
+        v.placeOrder = this.placeOrder;
+      }
+    }
+
+    if (scr === 'activity') {
+      const kind = s.actTab === 'orders' ? 'order' : 'booking', list = myTx.filter(t => t.kind === kind);
+      v.actTabs = [['bookings', 'Bookings'], ['orders', 'Orders']].map(([id, label]) => ({ id, label: label + ' (' + myTx.filter(t => t.kind === (id === 'orders' ? 'order' : 'booking')).length + ')', bg: s.actTab === id ? 'var(--color-accent-900)' : 'transparent', fg: s.actTab === id ? 'var(--color-text)' : 'var(--color-neutral-300)', go: () => this.setState({ actTab: id }) }));
+      v.myList = list.map(t => { const p = S.statusInfo(t), b = st.businesses[t.bizId] || {}; return { id: t.id, icon: t.kind === 'booking' ? 'ph ph-calendar-check' : 'ph ph-package', title: t.kind === 'booking' ? t.svcName : t.items.length + ' item' + (t.items.length > 1 ? 's' : '') + ' · ' + t.items[0].name, sub: b.name + ' · ' + (t.kind === 'booking' ? S.fmtWhen(t.when) : S.fmtWhen(t.hist.pending)) + ' · ' + t.id, status: p.label, bg: p.bg, fg: p.fg, amount: INR(t.amount), open: () => this.go('tx', { id: t.id }) }; });
+      v.myEmpty = !list.length; v.myEmptyText = kind === 'booking' ? 'No bookings yet. Find a service and book a slot.' : 'No orders yet. Browse a local shop to order.';
+    }
+
+    if (scr === 'tx') {
+      const t = S.getTx(st, s.params.id), ok = t && me && t.custId === me.id;
+      v.txMissing = !ok; v.txFound = !!ok; v.backToActivity = () => { this.setState({ actTab: t && t.kind === 'order' ? 'orders' : 'bookings' }); this.go('activity', {}, true); };
+      if (ok) {
+        const b = st.businesses[t.bizId] || {}, p = S.statusInfo(t), rv = t.reviewId && st.reviews.find(r => r.id === t.reviewId), dsp = t.disputeId && st.disputes.find(x => x.id === t.disputeId);
+        const openDsp = dsp && dsp.status === 'open';
+        v.tx = { id: t.id, kind: t.kind, kindLabel: t.kind === 'booking' ? 'Booking' : 'Order', title: t.kind === 'booking' ? t.svcName : t.items.reduce((a, i) => a + i.qty, 0) + ' items', biz: b.name, openBiz: () => this.openBiz(b.id), status: p.label, bg: p.bg, fg: p.fg, tel: 'tel:+91' + b.phone,
+          canPay: t.kind === 'booking' && t.status === 'completed' && t.payStatus !== 'paid', payLabel: 'Pay ' + INR(t.amount) + ' by UPI',
+          canReview: t.status === 'completed' && !t.reviewId, canCancel: (t.kind === 'booking' ? ['pending', 'accepted'] : ['pending']).indexOf(t.status) >= 0, canDispute: ['pending'].indexOf(t.status) < 0 && !openDsp,
+          hasReview: !!rv, revStars: rv ? stars(rv.stars) : '', revText: rv ? rv.text || 'No written comment.' : '', revStatus: rv ? ({ published: 'Published on the storefront', held: 'Held for moderation', reported: 'Reported by the business, under review', removed: 'Removed by moderation' })[rv.status] : '',
+          hasDispute: !!dsp, dspId: dsp ? dsp.id : '', dspStatus: dsp ? (dsp.status === 'open' ? 'Under review' : 'Resolved') : '', dspText: dsp ? (dsp.status === 'open' ? dsp.reason : dsp.note) : '' };
+        v.txSteps = S.steps(t).map((x, i, arr) => ({ label: x.label, at: x.at || (x.done ? '' : 'Waiting'), dot: x.bad ? '#7d3a3d' : x.done ? (x.current ? 'var(--color-accent-700)' : '#3d6a4e') : 'var(--color-neutral-800)', icon: x.bad ? 'ph-bold ph-x' : x.done ? 'ph-bold ph-check' : '', line: i === arr.length - 1 ? 'transparent' : x.done ? '#3d6a4e' : 'var(--color-neutral-800)', fg: x.done ? 'var(--color-text)' : 'var(--color-neutral-400)', weight: x.current ? 500 : 400 }));
+        const rows = t.kind === 'booking' ? [['Service', t.svcName], ['When', S.fmtWhen(t.when)], ['Where', t.mode === 'home' ? t.address : 'At the shop · ' + b.address], ['Problem', t.problem]] : [['Items', t.items.map(i => i.qty + ' \u00D7 ' + i.name).join(', ')], ['Fulfilment', t.fulfil === 'delivery' ? 'Delivery to ' + t.address : 'Pickup at ' + b.address]].concat(t.note ? [['Note', t.note]] : []);
+        if (t.kind === 'order') rows.push(['Items total', INR(t.subtotal)], ['Delivery fee', t.fee ? INR(t.fee) : 'Free']);
+        rows.push(['Amount', INR(t.amount)], ['Payment', t.payStatus === 'paid' ? 'Paid by ' + (t.payMethod === 'upi' ? 'UPI' : 'cash') + ' (simulated)' : t.payStatus === 'refunded' ? 'Refunded (simulated)' : t.kind === 'order' ? 'Pay on ' + (t.fulfil === 'delivery' ? 'delivery' : 'pickup') : t.status === 'completed' ? 'Due now' : 'Pay after the job']);
+        if (t.reason) rows.push(['Reason', t.reason]);
+        v.txRows = rows.map(([k, x]) => ({ k, v: x }));
+        v.payBooking = () => this.openPay({ amount: t.amount, title: 'Pay ' + b.name, forLabel: t.svcName, run: app => A.payBooking(t.id, 'upi', app), done: () => this.toast('Payment recorded') });
+        v.openReview = () => this.setState({ sheet: 'review', rv: { stars: 0, text: '' }, err: '' });
+        v.openDispute = () => this.setState({ sheet: 'dispute', dsp: { reason: '', text: '' }, err: '' });
+        v.cancelTx = () => this.setState({ confirm: { title: 'Cancel ' + t.id + '?', body: t.kind === 'order' && t.payStatus === 'paid' ? 'The shop will be told, and your UPI payment will be refunded (simulated).' : 'The ' + (t.kind === 'booking' ? 'provider' : 'shop') + ' will be told straight away.', yes: 'Cancel ' + t.kind, danger: true, fn: () => { const r = A.cancelByCustomer(t.id, 'Cancelled by customer'); if (r.ok) this.toast(t.id + ' cancelled'); else this.setState({ err: r.error }); } } });
+        v.rvFor = (t.kind === 'booking' ? t.svcName : 'Your order') + ' · ' + b.name;
+      }
+    }
+
+    if (scr === 'profile' && me) {
+      v.pf = s.pf; v.addr = s.addr;
+      v.setPfName = e => this.setState({ pf: Object.assign({}, this.state.pf, { name: e.target.value }), err: '' }); v.setPfPhone = e => this.setState({ pf: Object.assign({}, this.state.pf, { phone: e.target.value }), err: '' }); v.setPfEmail = e => this.setState({ pf: Object.assign({}, this.state.pf, { email: e.target.value }), err: '' });
+      v.savePf = () => { const r = A.updateProfile(this.state.pf); if (!r.ok) return this.setState({ err: r.error }); this.toast('Profile saved'); };
+      v.addrList = me.addresses.map((a, i) => ({ label: a.label, text: a.text, remove: () => this.setState({ confirm: { title: 'Remove this address?', body: a.label + ': ' + a.text, yes: 'Remove', danger: true, fn: () => A.removeAddress(i) } }) }));
+      v.setAddrLabel = e => this.setState({ addr: Object.assign({}, this.state.addr, { label: e.target.value }) }); v.setAddrText = e => this.setState({ addr: Object.assign({}, this.state.addr, { text: e.target.value }), err: '' });
+      v.addAddr = () => { const r = A.addAddress(this.state.addr.label, this.state.addr.text); if (!r.ok) return this.setState({ err: r.error }); this.setState({ addr: { label: '', text: '' } }); this.toast('Address saved'); };
+      v.favList = me.favs.map(id => st.businesses[id]).filter(Boolean).map(b => ({ id: b.id, name: b.name, ini: b.ini, tone: b.tone, sub: S.cat(st, b.cat).name + ' · ' + S.locName(st, b.loc) + (b.status !== 'live' ? ' · unavailable' : ''), open: () => this.openBiz(b.id) }));
+      v.noFavs = !v.favList.length;
+      v.myReviews = st.reviews.filter(r => r.custId === me.id).map(r => ({ biz: (st.businesses[r.bizId] || {}).name, stars: stars(r.stars), text: r.text || 'No written comment.', status: ({ published: 'Published', held: 'Held for moderation', reported: 'Under review', removed: 'Removed' })[r.status] }));
+      v.noMyReviews = !v.myReviews.length;
+      v.prefs = [['updates', 'Booking and order updates', 'Status changes and payment receipts'], ['offers', 'Offers from local businesses', 'Promotions in your locality']].map(([id, label, sub]) => { const on = !!me.notif[id]; return { id, label, sub, on, track: on ? 'var(--color-accent-800)' : 'var(--color-neutral-700)', knob: on ? '21px' : '3px', toggle: () => A.updateProfile({ notif: { [id]: !on } }) }; });
+      v.signOut = () => this.setState({ confirm: { title: 'Sign out?', body: 'Your bookings, orders and favourites stay saved for next time.', yes: 'Sign out', fn: () => { A.signOut(); this.go('home', {}, true); } } });
+    }
+
+    if (scr === 'notifs') {
+      const list = me ? st.notifications.filter(n => n.to === 'c:' + me.id) : [];
+      v.notifs = list.map(n => ({ text: n.text, at: S.ago(n.at), bg: n.read ? 'var(--color-surface)' : 'var(--color-accent-900)', open: () => { if (n.ref && S.getTx(st, n.ref)) this.go('tx', { id: n.ref }); } }));
+      v.noNotifs = !!me && !list.length;
+    }
+
+    // sheets
+    const sh = s.sheet; v.hasSheet = !!sh; v.closeSheet = () => { if (s.pay && s.pay.stage === 'processing') return; if (s.pay && s.pay.stage === 'success') return this.payFinish(); this.setState({ sheet: null, pay: null, err: '' }); }; v.stop = e => e.stopPropagation();
+    v.sheetTitle = ({ signin: 'Sign in to OneStop Local', pay: s.pay ? s.pay.title : 'Pay', review: 'Rate your experience', dispute: 'Report a problem', passport: 'Local Trust Passport', compare: 'Compare businesses', product: (v.pd && v.pd.name) || 'Product' })[sh] || '';
+    ['signin', 'pay', 'review', 'dispute', 'passport', 'compare', 'product'].forEach(k => { v['sh' + k[0].toUpperCase() + k.slice(1)] = sh === k; });
+    if (sh === 'product' && !v.pd) v.shProduct = false;
+    v.si = s.si; v.setSiName = e => this.setState({ si: Object.assign({}, this.state.si, { name: e.target.value }), err: '' }); v.setSiPhone = e => this.setState({ si: Object.assign({}, this.state.si, { phone: (d => (d.length > 10 && d.indexOf('91') === 0 ? d.slice(2) : d.length > 10 && d[0] === '0' ? d.slice(1) : d).slice(0, 10))(e.target.value.replace(/\D/g, '')) }), err: '' });
+    v.doSignIn = () => { const r = A.signIn(this.state.si); if (!r.ok) return this.setState({ err: r.error }); this.afterAuth(); };
+    v.demoSignIn = () => { const r = A.demoSignIn(); if (!r.ok) return this.setState({ err: r.error }); this.afterAuth(); };
+    if (s.pay) { const p = s.pay; v.payFor = p.forLabel; v.payAmount = INR(p.amount); v.payApp = p.app; v.payRef = p.ref || ''; v.payError = p.error || ''; v.payChoose = p.stage === 'choose'; v.payProcessing = p.stage === 'processing'; v.paySuccess = p.stage === 'success'; v.payFailed = p.stage === 'failed';
+      v.upiApps = UPI.map(n => ({ name: n, key: n.toLowerCase().replace(/\s+/g, ''), bd: p.app === n ? 'var(--color-accent)' : 'var(--color-divider)', bg: p.app === n ? 'var(--color-accent-900)' : 'var(--color-surface)', pick: () => this.setState({ pay: Object.assign({}, this.state.pay, { app: n }) }) })); }
+    v.payNow = this.payNow; v.payFinish = this.payFinish;
+    v.rv = s.rv; v.starBtns = [1, 2, 3, 4, 5].map(n => ({ n, label: n + ' star' + (n > 1 ? 's' : ''), icon: n <= s.rv.stars ? 'ph-fill ph-star' : 'ph ph-star', fg: n <= s.rv.stars ? 'var(--color-accent-400)' : 'var(--color-neutral-500)', pick: () => this.setState({ rv: Object.assign({}, this.state.rv, { stars: n }), err: '' }) }));
+    v.setRvText = e => this.setState({ rv: Object.assign({}, this.state.rv, { text: e.target.value }) });
+    v.submitReview = () => { const r = A.submitReview({ refId: s.params.id, stars: this.state.rv.stars, text: this.state.rv.text }); if (!r.ok) return this.setState({ err: r.error }); this.setState({ sheet: null }); this.toast(r.held ? 'Thanks. Your review is held for a quick moderation check.' : 'Review published'); };
+    v.dsp = s.dsp; v.reasons = REASONS; v.setDspReason = e => this.setState({ dsp: Object.assign({}, this.state.dsp, { reason: e.target.value }), err: '' }); v.setDspText = e => this.setState({ dsp: Object.assign({}, this.state.dsp, { text: e.target.value }), err: '' });
+    v.submitDispute = () => { const r = A.raiseDispute({ refId: s.params.id, reason: this.state.dsp.reason, text: this.state.dsp.text }); if (!r.ok) return this.setState({ err: r.error }); this.setState({ sheet: null }); this.toast('Complaint ' + r.id + ' sent to OneStop Local'); };
+    if (sh === 'compare') {
+      const bs = s.cmp.map(id => st.businesses[id]).filter(Boolean), K = bs.map(b => S.bizStats(st, b.id));
+      v.cmpCols = '120px repeat(' + bs.length + ', minmax(110px,1fr))';
+      const row = (label, f) => ({ cells: [{ v: label, w: 400, fg: 'var(--color-neutral-400)', bg: 'var(--color-surface)' }].concat(bs.map((b, i) => ({ v: f(b, K[i]), w: 500, fg: 'var(--color-text)', bg: 'var(--color-surface)' }))) });
+      v.cmpRows = [{ cells: [{ v: '', w: 400, fg: 'var(--color-neutral-400)', bg: 'var(--color-neutral-900)' }].concat(bs.map(b => ({ v: b.name, w: 500, fg: 'var(--color-accent-200)', bg: 'var(--color-neutral-900)' }))) },
+        row('Rating', (b, k) => k.reviews ? k.rating.toFixed(1) + ' \u2605 (' + k.reviews + ')' : 'No reviews'), row('Completed', (b, k) => String(k.completed)), row('Repeat customers', (b, k) => k.repeatPct + '%'), row('On time', (b, k) => k.onTimePct + '%'),
+        row('Price range', (b, k) => k.lo ? INR(k.lo) + ' \u2013 ' + INR(k.hi) : '\u2013'), row('Distance', b => S.distance(st, b, loc) + ' km'), row('Verified', b => b.verified ? 'Yes' : 'Pending'), row('Open now', b => S.isOpen(b) ? 'Yes' : 'No'), row('Complaints', (b, k) => String(k.complaints))];
+    }
+    return v;
+  }
+}
+</script>
+</body>
+</html>
