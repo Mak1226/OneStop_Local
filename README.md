@@ -74,8 +74,9 @@ The server folder includes a `Dockerfile`. Set these environment variables on th
 | `ONESTOP_DATA` | Where to keep the data file, e.g. `/data/onestop-data.txt` on a mounted volume |
 | `ONESTOP_ADMIN_PASSCODE` | Passcode the browser asks for before showing the Admin website (10+ characters, any user name) |
 | `ONESTOP_APP_KEY` | Key the apps must send with every request (24+ letters/digits). Build the APKs with the same value: `ONESTOP_APP_KEY=... ONESTOP_SERVER=https://your-link python3 android/build_apk.py ...` |
+| `ONESTOP_BEHIND_PROXY` | `1` = believe the visitor address in `X-Real-IP`, which Railway's proxy sets and overwrites. Already set in the `Dockerfile`. Leave it off when the server faces the internet directly, because anyone can fake that header. |
 
-With neither secret set the server behaves as before, for a laptop on Tailscale. Ten wrong passcodes or keys from one address lock it out for 15 minutes. Security tests: `python3 tests/security_test.py`.
+With neither secret set the server behaves as before, for a laptop on Tailscale. Ten wrong passcodes or keys from one address lock it out for 15 minutes. Once a day, before the first save, the server keeps a copy of the data file next to it (`onestop-data.txt.backup-YYYY-MM-DD`, last 7 days). With security on, an empty save is refused, so one request can't wipe the data. Security tests: `python3 tests/security_test.py`.
 
 ---
 
@@ -205,8 +206,10 @@ python3 tests/security_test.py --slow                                 # passcode
   - Broken or oversized uploads and hanging connections are rejected.
   - Security headers are sent, folder listings are off, and server files can't be reached through path tricks.
   - The server refuses to start with a short passcode or key.
+  - The lockout uses the address Railway's proxy reports (`X-Real-IP`) only when `ONESTOP_BEHIND_PROXY=1`. Elsewhere it uses the real connection address, so a faked header can neither dodge the lockout nor lock out someone else.
+  - With security on, an empty save is refused, and a daily backup of the data file is kept (last 7 days).
 - **App changes for the key:** `NativeBridge.java` sends the app key. `android/build_apk.py` builds it in from `ONESTOP_APP_KEY` (or `keys/app-key.txt`, which is never committed) and can build in a new server address from `ONESTOP_SERVER`. The app version is now 1.10.
-- **Tests:** `tests/security_test.py` passes 58/58 (attack and setup scenarios). The Java server-mode tests pass 17/17 with security on and off.
+- **Tests:** `tests/security_test.py` passes 64/64 (attack and setup scenarios). The Java server-mode tests pass 17/17 with security on and off. The Admin website was tested in a real browser (Chromium) with the passcode: it is refused without it and loads, reads and saves with it. The app tests (sign-in, several phones, v1.9 features, business rules) still pass.
 
 ### To do
 
@@ -219,8 +222,7 @@ python3 tests/security_test.py --slow                                 # passcode
 3. **Rebuild both APKs (v1.10) on the laptop** with the team signing key: `ONESTOP_APP_KEY=... ONESTOP_SERVER=https://<your-link> python3 android/build_apk.py ...`. Then replace the files in `releases/`. The v1.9 APKs have no key and won't connect to a server that requires one.
 4. **Hand over:** install the new APKs on the professor's phone and check sign-in, booking and the Admin website end to end.
 5. **Check on the live server:**
-   - Open the Admin website in a real browser to confirm the passcode prompt works. This hasn't been tested in a browser yet.
-   - Check that Railway passes each visitor's real address. If it doesn't, the lockout treats everyone as one address.
+   - Type a wrong passcode once on the Admin website and check that the server log's `WRONG PASSCODE` line shows your own public address. If it shows a Railway or CDN address instead, the lockout would treat everyone as one address.
 6. **After Railway's 30-day trial,** switch to the Free plan and redeploy, or move to Hobby ($5 a month) so the server never sleeps. On Free it sleeps after 5 to 10 minutes idle, so the first tap may need **Reconnect**.
 
 ### Known limitations
