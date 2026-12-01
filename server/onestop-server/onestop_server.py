@@ -68,7 +68,28 @@ def load():
         shutil.copyfile(DATA, DATA + '.bad')
 
 
+BACKUPS_KEPT = 7
+
+
+def backup():
+    """Once a day, before the first save, keep a copy of the data file (the last 7 days are kept)."""
+    if not os.path.exists(DATA):
+        return
+    day = DATA + '.backup-' + time.strftime('%Y-%m-%d')
+    if os.path.exists(day):
+        return
+    try:
+        shutil.copyfile(DATA, day)
+        folder, base = os.path.split(DATA)
+        old = sorted(f for f in os.listdir(folder or '.') if f.startswith(base + '.backup-'))
+        for f in old[:-BACKUPS_KEPT]:
+            os.remove(os.path.join(folder, f))
+    except OSError as e:
+        print('! could not write the daily backup: %s' % e, flush=True)
+
+
 def save():
+    backup()
     tmp = DATA + '.tmp'
     with open(tmp, 'w', encoding='utf-8') as f:
         f.write(str(STATE['version']) + '\n' + STATE['data'])
@@ -369,6 +390,7 @@ def quiet_change(old, new):
 #   ONESTOP_APP_KEY         the phone apps send it with every request (built into the APKs)
 ADMIN_PASSCODE = os.environ.get('ONESTOP_ADMIN_PASSCODE', '')
 APP_KEY = os.environ.get('ONESTOP_APP_KEY', '')
+BEHIND_PROXY = os.environ.get('ONESTOP_BEHIND_PROXY', '').strip().lower() in ('1', 'yes', 'true')
 MIN_PASSCODE, MIN_APP_KEY = 10, 24
 MAX_FAILS, FAIL_WINDOW, LOCK_FOR = 10, 15 * 60, 15 * 60   # 10 wrong tries in 15 min locks that address for 15 min
 FAILS = {}                  # client address -> {'times': [...], 'until': t}
@@ -458,10 +480,13 @@ class Handler(SimpleHTTPRequestHandler):
         return None
 
     def client_ip(self):
-        # Behind a host such as Railway the real address is in these headers.
-        h = self.headers.get('X-Real-IP') or (self.headers.get('X-Forwarded-For') or '').split(',')[0]
-        h = h.strip()
-        return h[:64] if h else self.client_address[0]
+        # Anyone can send X-Real-IP, so it is only believed behind a host whose proxy overwrites it
+        # (Railway does: set ONESTOP_BEHIND_PROXY=1 there). Otherwise the connection's own address is used.
+        if BEHIND_PROXY:
+            h = (self.headers.get('X-Real-IP') or '').strip()
+            if h:
+                return h[:64]
+        return self.client_address[0]
 
     def deny(self, code, text, ask=False):
         b = text.encode('utf-8')
@@ -577,6 +602,8 @@ class Handler(SimpleHTTPRequestHandler):
             body = self.rfile.read(n).decode('utf-8')
         except (UnicodeDecodeError, OSError):
             return self.send_text('bad data', 400)
+        if not body.strip() and (APP_KEY or ADMIN_PASSCODE):
+            return self.send_text('empty save refused', 400)   # one request must never wipe the data
         if body.strip() and parse(body) is None:
             return self.send_text('bad data', 400)      # only a JSON object is ever saved
         expect = parse_qs(u.query).get('expect', [''])[0]
@@ -701,7 +728,8 @@ def main():
     threading.Thread(target=watch_devices, daemon=True).start()
     print('\nOneStop Local server is running.\n')
     print('  Admin website on this laptop:  http://localhost:%d' % a.port)
-    print('  Admin passcode: %s    App key: %s' % ('on' if ADMIN_PASSCODE else 'off', 'on' if APP_KEY else 'off'))
+    print('  Admin passcode: %s    App key: %s    Behind proxy: %s' % ('on' if ADMIN_PASSCODE else 'off', 'on' if APP_KEY else 'off', 'yes' if BEHIND_PROXY else 'no'))
+    print('  Data file: %s (daily backups, last %d days kept)' % (DATA, BACKUPS_KEPT))
     for label, ip in addresses(a.port):
         print('  %-11s address for apps:  %s:%d' % (label, ip, a.port))
     d = STATE['parsed'] or {}
