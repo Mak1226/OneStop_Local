@@ -21,7 +21,7 @@ def check(ok, name, detail=''):
 def start(port, env, data=None):
     data = data or os.path.join(tempfile.mkdtemp(), 'data.txt')
     e = dict(os.environ, PORT=str(port), ONESTOP_DATA=data, NO_COLOR='1', **env)
-    for k in ('ONESTOP_ADMIN_PASSCODE', 'ONESTOP_APP_KEY'):
+    for k in ('ONESTOP_ADMIN_PASSCODE', 'ONESTOP_APP_KEY', 'ONESTOP_BEHIND_PROXY'):
         if k not in env:
             e.pop(k, None)
     p = subprocess.Popen([sys.executable, SERVER], env=e, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
@@ -77,7 +77,7 @@ refuses({'ONESTOP_ADMIN_PASSCODE': 'short'}, '1b. Passcode under 10 characters: 
 refuses({'ONESTOP_ADMIN_PASSCODE': PASS, 'ONESTOP_APP_KEY': 'tooshort'}, '1c. App key under 24 characters: refuses to start', 'at least 24')
 refuses({'ONESTOP_ADMIN_PASSCODE': KEY, 'ONESTOP_APP_KEY': KEY}, '1d. App key same as passcode: refuses to start', 'different')
 
-srv, data = start(9301, {'ONESTOP_ADMIN_PASSCODE': PASS, 'ONESTOP_APP_KEY': KEY})
+srv, data = start(9301, {'ONESTOP_ADMIN_PASSCODE': PASS, 'ONESTOP_APP_KEY': KEY, 'ONESTOP_BEHIND_PROXY': '1'})
 P = 9301
 try:
     print('--- 2. Admin website needs the passcode')
@@ -153,6 +153,10 @@ try:
     check(s == 413, '6f. 30 MB upload: refused before reading it', s)
     s, _, _ = req(P, 'POST', '/index.html', '{}', basic(PASS))
     check(s == 404, '6g. Saving anywhere but /api/state: 404', s)
+    s, _, b = req(P, 'POST', '/api/state?expect=2', '', appkey())
+    check(s == 400, '6i. Empty save (would wipe everything): refused', (s, b))
+    s, _, b = req(P, 'POST', '/api/state', '   ', basic(PASS))
+    check(s == 400, '6j. Blank save from the Admin website: refused too', (s, b))
     s, _, b = req(P, 'GET', '/api/state', headers=appkey())
     check(b == '2\n{"customers":{},"a":1}', '6h. ...data still exactly as before', b)
 
@@ -196,6 +200,11 @@ finally:
     srv.terminate()
     srv.wait()
 
+folder = os.path.dirname(data)
+backups = [f for f in os.listdir(folder) if '.backup-' in f]
+check(len(backups) == 1 and open(os.path.join(folder, backups[0]), encoding='utf-8').read().startswith('1\n'),
+      '9c. A daily backup of the data file is kept next to it', backups)
+
 print('--- 10. Data survives a restart (Railway volume)')
 srv, data = start(9302, {'ONESTOP_ADMIN_PASSCODE': PASS, 'ONESTOP_APP_KEY': KEY}, data)
 try:
@@ -225,6 +234,28 @@ try:
     check(s == 401, '12a. Admin website locked', s)
     s, _, _ = req(9304, 'GET', '/api/state')
     check(s == 200, '12b. Apps without a key still work', s)
+finally:
+    srv.terminate()
+    srv.wait()
+
+print('--- 13. Without ONESTOP_BEHIND_PROXY a faked X-Real-IP is ignored')
+srv, _ = start(9305, {'ONESTOP_ADMIN_PASSCODE': PASS, 'ONESTOP_APP_KEY': KEY})
+try:
+    codes = [req(9305, 'GET', '/api/state', headers=dict(appkey('bad-key-%02d-xxxxxxxxxxxxxxxx' % i), **{'X-Real-IP': '10.9.8.%d' % i, 'X-Forwarded-For': '10.7.6.%d' % i}))[0] for i in range(11)]
+    check(codes[-1] == 429, '13a. A new fake address on every guess does not escape the lockout', codes)
+    s, _, _ = req(9305, 'GET', '/api/state', headers=dict(appkey(), **{'X-Real-IP': '198.51.100.99'}))
+    check(s == 429, '13b. ...and a fake address cannot get round it afterwards', s)
+finally:
+    srv.terminate()
+    srv.wait()
+
+print('--- 14. Behind a proxy, faking someone else\'s address only locks the fake one')
+srv, _ = start(9306, {'ONESTOP_ADMIN_PASSCODE': PASS, 'ONESTOP_APP_KEY': KEY, 'ONESTOP_BEHIND_PROXY': '1'})
+try:
+    for i in range(10):
+        req(9306, 'GET', '/api/state', headers=dict(appkey('bad-key-%02d-xxxxxxxxxxxxxxxx' % i), **{'X-Real-IP': '203.0.113.50'}))
+    s, _, _ = req(9306, 'GET', '/api/state', headers=dict(appkey(), **{'X-Real-IP': '203.0.113.51'}))
+    check(s == 200, '14a. Another visitor still gets in', s)
 finally:
     srv.terminate()
     srv.wait()
